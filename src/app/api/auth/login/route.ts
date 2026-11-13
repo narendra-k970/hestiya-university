@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import prisma from '@/lib/prisma';
 
 // ============================================================================
@@ -62,7 +63,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // 5. JWT Token generate karna (7 Days ke liye)
+    // 5. Single-device login: Naya unique session ID generate karna
+    // Purana device automatically invalidate ho jayega kyunki database me naya sessionId save hoga
+    const sessionId = crypto.randomUUID();
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { currentSessionId: sessionId },
+    });
+
+    // 6. JWT Token generate karna (sessionId ke saath)
     const jwtSecret = process.env.JWT_SECRET || 'hestiya_university_secret_fallback_key';
     const token = jwt.sign(
       {
@@ -70,12 +80,13 @@ export async function POST(request: Request) {
         name: user.name,
         email: user.email,
         role: user.role,
+        sessionId,
       },
       jwtSecret,
       { expiresIn: '7d' }
     );
 
-    // 6. Safe User Object (Password ko response me nahi bhejte)
+    // 7. Safe User Object (Password ko response me nahi bhejte)
     const userPayload = {
       id: user.id,
       name: user.name,
@@ -83,10 +94,11 @@ export async function POST(request: Request) {
       phone: user.phone,
       company: user.company,
       role: user.role,
+      sessionId,
       createdAt: user.createdAt,
     };
 
-    // 7. Success Response
+    // 8. Success Response
     const response = NextResponse.json(
       {
         success: true,
@@ -106,6 +118,17 @@ export async function POST(request: Request) {
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 * 7, // 7 days in seconds
+    });
+
+    // Compatibility cookie 'token'
+    response.cookies.set({
+      name: 'token',
+      value: token,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
     });
 
     return response;

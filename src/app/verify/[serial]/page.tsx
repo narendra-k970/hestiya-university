@@ -5,25 +5,23 @@ import { notFound } from 'next/navigation';
 import prisma from '@/lib/prisma';
 import { 
   ShieldCheck, 
-  Award, 
-  Download, 
-  ExternalLink, 
-  CheckCircle2, 
-  Building2, 
-  Calendar, 
   AlertCircle,
   ArrowLeft,
-  FileText
 } from 'lucide-react';
+import CertificatePrintActions from '@/components/CertificatePrintActions';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 
 export default async function CertificateVerificationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ serial: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const resolvedParams = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const autoPrint = resolvedSearchParams?.print === '1';
   const serialQuery = decodeURIComponent(resolvedParams?.serial || '').trim();
 
   // Find certificate by serial or verificationSlug (case-insensitive)
@@ -47,21 +45,23 @@ export default async function CertificateVerificationPage({
   });
 
   return (
-    <div className="min-h-screen bg-[#F7F5F0] font-sans text-stone-900 flex flex-col justify-between selection:bg-amber-300">
+    <div className="min-h-screen bg-[#F7F5F0] print:bg-white print:min-h-0 font-sans text-stone-900 flex flex-col justify-between selection:bg-amber-300">
       
       {/* Top Universal Header */}
-      <Header />
+      <div className="print:hidden">
+        <Header />
+      </div>
 
       {/* Main Verification Card Area */}
-      <main className="max-w-4xl mx-auto px-6 py-12 lg:py-16 w-full flex-1">
+      <main className="max-w-4xl mx-auto px-6 py-12 lg:py-16 w-full flex-1 print:max-w-none print:p-0 print:flex print:items-center print:justify-center">
         
         {certificate ? (
           
           /* VERIFIED CERTIFICATE FOUND */
-          <div className="space-y-8 animate-in fade-in duration-300">
+          <div className="space-y-8 animate-in fade-in duration-300 print:w-full print:space-y-0">
             
             {/* Verification Status Pill */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 print:hidden">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-6 h-6" />
@@ -81,16 +81,16 @@ export default async function CertificateVerificationPage({
             </div>
 
             {/* Certificate Presentation Document Box */}
-            <div className="bg-white rounded-3xl border-4 border-double border-[#D5CFBF] p-8 sm:p-12 shadow-xl relative overflow-hidden">
+            <div className="bg-white rounded-3xl border-4 border-double border-[#D5CFBF] p-8 sm:p-12 shadow-xl relative overflow-hidden break-inside-avoid print:shadow-none print:rounded-2xl print:w-full print:p-10">
               
               {/* Background watermark */}
               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="relative z-10 space-y-8 text-center">
+              <div className="relative z-10 space-y-8 text-center print:space-y-6">
                 
                 {/* Header Brand */}
                 <div className="space-y-2">
-                  <Image src="/images/logo.png" alt="Hestiya" width={48} height={48} className="w-12 h-12 object-contain mx-auto" />
+                  <Image src="/images/logo.png" alt="Hestiya" width={48} height={48} className="w-12 h-12 object-contain mx-auto" priority />
                   <p className="text-xs font-black tracking-widest uppercase text-stone-500">
                     Hestiya University of Sustainability & Supply Chain Governance
                   </p>
@@ -130,7 +130,7 @@ export default async function CertificateVerificationPage({
                 </div>
 
                 {/* Details Grid */}
-                <div className="pt-6 border-t border-stone-200 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs text-stone-600 font-medium">
+                <div className="pt-6 border-t border-stone-200 grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-4 text-xs text-stone-600 font-medium">
                   <div>
                     <span className="block text-[10px] text-stone-400 uppercase font-bold">Serial ID</span>
                     <strong className="text-stone-900 font-mono">{certificate.serial}</strong>
@@ -155,28 +155,17 @@ export default async function CertificateVerificationPage({
                   </div>
                 </div>
 
+                <p className="text-[11px] text-stone-400 font-mono pt-1">
+                  Tamper-Evident Digital Credential • Verify online at /verify/{certificate.serial}
+                </p>
+
                 {/* Action Buttons */}
-                <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-                  {certificate.fileUrl ? (
-                    <a
-                      href={certificate.fileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      download
-                      className="px-6 py-3 bg-[#F59E0B] hover:bg-[#D97706] text-stone-950 font-bold rounded-xl text-xs shadow-md transition-all inline-flex items-center gap-2"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download Official Certificate PDF</span>
-                    </a>
-                  ) : null}
-                  <Link
-                    href="/courses"
-                    className="px-6 py-3 bg-stone-900 hover:bg-stone-800 text-white font-bold rounded-xl text-xs transition-all inline-flex items-center gap-2"
-                  >
-                    <span>View Course Details</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+                <CertificatePrintActions
+                  serial={certificate.serial}
+                  learnerName={certificate.learnerName}
+                  fileUrl={certificate.fileUrl}
+                  autoPrint={autoPrint}
+                />
 
               </div>
 
@@ -209,7 +198,9 @@ export default async function CertificateVerificationPage({
 
       </main>
 
-      <Footer dark={false} />
+      <div className="print:hidden">
+        <Footer dark={false} />
+      </div>
 
     </div>
   );

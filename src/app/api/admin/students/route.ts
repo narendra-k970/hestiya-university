@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
+import { generateReferralCode, ensureUserReferralCode } from '@/lib/referral';
 
 // ============================================================================
 // ADMIN STUDENTS API - /api/admin/students
@@ -25,6 +26,19 @@ export async function GET() {
         phone: true,
         company: true,
         role: true,
+        referralCode: true,
+        referrer: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        _count: {
+          select: {
+            referralsGiven: true,
+          },
+        },
         createdAt: true,
         enrolments: {
           select: {
@@ -65,6 +79,8 @@ export async function GET() {
         course: primaryEnrolment?.course?.title || 'ESG Basics for Fashion & Manufacturing Supply Chains',
         courseSlug: primaryEnrolment?.course?.slug || 'esg-basics-supply-chains',
         enrolmentStatus: primaryEnrolment?.status || 'in_progress',
+        referralsCount: s._count?.referralsGiven || 0,
+        referredByName: s.referrer?.name || null,
       };
     });
 
@@ -114,6 +130,9 @@ export async function POST(request: Request) {
     });
 
     if (user) {
+      if (!user.referralCode) {
+        await ensureUserReferralCode(user.id);
+      }
       // Update company and phone if provided
       user = await prisma.user.update({
         where: { email: cleanEmail },
@@ -127,6 +146,7 @@ export async function POST(request: Request) {
       // Default secure password for enrolled student
       const defaultPassword = 'Student@' + Math.floor(1000 + Math.random() * 9000);
       const hashedPassword = await bcrypt.hash(defaultPassword, 10);
+      let userCode = generateReferralCode();
 
       user = await prisma.user.create({
         data: {
@@ -136,6 +156,7 @@ export async function POST(request: Request) {
           company: company ? company.trim() : null,
           password: hashedPassword,
           role: 'LEARNER',
+          referralCode: userCode,
         },
       });
     }

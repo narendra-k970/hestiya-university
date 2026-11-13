@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
 import prisma from '@/lib/prisma';
+import { generateReferralCode, linkReferral } from '@/lib/referral';
 
 // ============================================================================
 // SIGNUP & COURSE ENROLLMENT API - POST /api/auth/signup
@@ -23,7 +25,9 @@ export async function POST(request: Request) {
       password, 
       role = 'LEARNER',
       course,
-      courseSlug 
+      courseSlug,
+      referralCode,
+      ref,
     } = body;
 
     // 1. Mandatory Input Validation
@@ -92,11 +96,19 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Password Hashing
+    // 4. Password Hashing & Initial Session ID
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
+    const sessionId = crypto.randomUUID();
 
-    // 5. Create new Student User
+    // 5. Create new Student User with single-device sessionId and unique referral code
+    let userReferralCode = generateReferralCode();
+    // Quick uniqueness check
+    const existingCode = await prisma.user.findUnique({ where: { referralCode: userReferralCode } });
+    if (existingCode) {
+      userReferralCode = generateReferralCode();
+    }
+
     const newUser = await prisma.user.create({
       data: {
         name: cleanName,
@@ -105,8 +117,20 @@ export async function POST(request: Request) {
         company: cleanCompany,
         password: hashedPassword,
         role: role === 'ADMIN' ? 'ADMIN' : 'LEARNER',
+        currentSessionId: sessionId,
+        referralCode: userReferralCode,
       },
     });
+
+    // 5.1 Process Referral if referred by another student
+    const referralInput = referralCode || ref;
+    let referralLinkInfo = null;
+    if (referralInput) {
+      referralLinkInfo = await linkReferral({
+        newUserId: newUser.id,
+        rawReferralCode: referralInput,
+      });
+    }
 
     // 6. Find or Create Course in DB
     let courseRecord = await prisma.course.findFirst({
@@ -167,7 +191,7 @@ export async function POST(request: Request) {
       console.warn('Contact logging non-critical notice:', contactErr);
     }
 
-    // 9. Generate JWT Session Token (7 Days valid)
+    // 9. Generate JWT Session Token (7 Days valid) with active sessionId
     const jwtSecret = process.env.JWT_SECRET || 'hestiya_university_secret_fallback_key';
     const token = jwt.sign(
       {
@@ -175,6 +199,7 @@ export async function POST(request: Request) {
         name: newUser.name,
         email: newUser.email,
         role: newUser.role,
+        sessionId,
       },
       jwtSecret,
       { expiresIn: '7d' }
@@ -187,6 +212,8 @@ export async function POST(request: Request) {
       phone: newUser.phone,
       company: newUser.company,
       role: newUser.role,
+      referralCode: newUser.referralCode,
+      sessionId,
       createdAt: newUser.createdAt,
     };
 
@@ -196,14 +223,27 @@ export async function POST(request: Request) {
         success: true,
         message: 'Account created successfully! You are now enrolled and can log in anytime with your email & password.',
         user: safeUserPayload,
+        referralCode: newUser.referralCode,
+        referredBy: referralLinkInfo ? referralLinkInfo.referrer.name : null,
         course: {
           slug: courseRecord.slug,
           title: courseRecord.title,
         },
         enrolmentId: enrolment.id,
+        token,
       },
       { status: 201 }
     );
+
+    response.cookies.set({
+      name: 'auth_token',
+      value: token,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60,
+    });
 
     response.cookies.set({
       name: 'token',
@@ -211,8 +251,8 @@ export async function POST(request: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60,
       path: '/',
+      maxAge: 7 * 24 * 60 * 60,
     });
 
     return response;

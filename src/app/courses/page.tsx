@@ -315,10 +315,16 @@ export default function CourseCataloguePage() {
 
               {/* Card Footer Bar */}
               <div className="p-6 sm:p-8 pt-6 border-t border-[#E5E0D8] bg-stone-50/50 mt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div className="space-y-0.5">
-                  <span className="text-xs text-stone-500 font-medium">Curriculum Structure:</span>
-                  <div className="text-sm font-bold text-stone-900">
-                    {course.modulesCount} Modules • {course.lessonsCount} Interactive Lessons
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xl font-black font-mono text-stone-900">₹4,499</span>
+                    <span className="text-xs text-stone-400 line-through font-mono">₹4,999</span>
+                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                      10% OFF with Referral
+                    </span>
+                  </div>
+                  <div className="text-xs text-stone-500 font-medium">
+                    {course.modulesCount} Modules • {course.lessonsCount} Forensic Lessons
                   </div>
                 </div>
 
@@ -330,10 +336,10 @@ export default function CourseCataloguePage() {
                     View Syllabus
                   </Link>
                   <Link
-                    href={`/register?course=${course.slug}`}
+                    href={`/courses/${course.slug}`}
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white text-sm font-bold shadow-md shadow-emerald-950/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 group/btn cursor-pointer"
                   >
-                    <span>Enroll Now</span>
+                    <span>Enroll (10% OFF)</span>
                     <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
                   </Link>
                 </div>

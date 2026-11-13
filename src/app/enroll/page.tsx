@@ -10,11 +10,12 @@ function EnrollRedirect() {
 
   useEffect(() => {
     const course = searchParams.get('course');
-    if (course) {
-      router.replace(`/register?course=${encodeURIComponent(course)}`);
-    } else {
-      router.replace('/register');
-    }
+    const ref = searchParams.get('ref') || searchParams.get('referral');
+    const params = new URLSearchParams();
+    if (course) params.set('course', course);
+    if (ref) params.set('ref', ref);
+    const qs = params.toString();
+    router.replace(`/register${qs ? `?${qs}` : ''}`);
   }, [router, searchParams]);
 
   return (

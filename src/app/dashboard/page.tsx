@@ -13,7 +13,13 @@ import {
   FileText,
   Sparkles,
   Building2,
-  CheckCircle2
+  CheckCircle2,
+  Gift,
+  Copy,
+  Check,
+  Share2,
+  MessageCircle,
+  Wallet
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -40,6 +46,11 @@ export default function DashboardHome() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loadingCerts, setLoadingCerts] = useState(true);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralCount, setReferralCount] = useState<number>(0);
+  const [rewardBalance, setRewardBalance] = useState<number>(0);
+  const [copiedRef, setCopiedRef] = useState<boolean>(false);
+  const [copiedLink, setCopiedLink] = useState<boolean>(false);
 
   useEffect(() => {
     // 1. Get logged-in user from localStorage
@@ -49,14 +60,34 @@ export default function DashboardHome() {
         const parsed = JSON.parse(stored);
         setUser(parsed);
         fetchUserCertificates(parsed.email, parsed.id);
+        fetchReferral(parsed.email, parsed.id);
       } else {
         fetchUserCertificates();
+        fetchReferral();
       }
     } catch (e) {
       console.error(e);
       fetchUserCertificates();
+      fetchReferral();
     }
   }, []);
+
+  const fetchReferral = async (email?: string, userId?: string) => {
+    try {
+      const queryParams = new URLSearchParams();
+      if (email) queryParams.set('email', email);
+      if (userId) queryParams.set('userId', userId);
+      const res = await fetch(`/api/student/referral?${queryParams.toString()}`);
+      const data = await res.json();
+      if (data.success && data.referralCode) {
+        setReferralCode(data.referralCode);
+        setReferralCount(data.stats?.totalReferred || 0);
+        setRewardBalance(data.rewardBalance ?? (data.stats?.rewardCashEarned || 0));
+      }
+    } catch (err) {
+      console.error('Failed to load referral:', err);
+    }
+  };
 
   const fetchUserCertificates = async (email?: string, userId?: string) => {
     setLoadingCerts(true);
@@ -267,20 +298,23 @@ export default function DashboardHome() {
                             <span>Download PDF</span>
                           </a>
                         ) : (
-                          <button
-                            disabled
-                            className="px-4 py-2.5 bg-gray-100 text-gray-400 rounded-xl text-xs font-bold cursor-not-allowed"
+                          <Link
+                            href={`/verify/${encodeURIComponent(cert.serial)}?print=1`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-4 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold shadow-sm transition-all inline-flex items-center gap-1.5"
                           >
-                            Digital Record
-                          </button>
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download / Print PDF</span>
+                          </Link>
                         )}
-                        <a
-                          href={`/#credentials`}
+                        <Link
+                          href={`/verify/${encodeURIComponent(cert.serial)}`}
                           className="px-3 py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span className="hidden sm:inline">Verify</span>
-                        </a>
+                        </Link>
                       </div>
 
                     </div>
@@ -307,16 +341,22 @@ export default function DashboardHome() {
           <h3 className="text-2xl font-bold text-gray-900 tracking-tight">Your Stats</h3>
           
           {/* Stats Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm text-center">
-              <div className="text-4xl font-black text-gray-900 mb-2">1</div>
-              <div className="text-xs text-gray-500 font-bold uppercase tracking-wide">In Progress</div>
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm text-center">
+              <div className="text-3xl font-black text-gray-900 mb-1">1</div>
+              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wide">In Progress</div>
             </div>
-            <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm text-center">
-              <div className="text-4xl font-black text-primary mb-2">
+            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm text-center">
+              <div className="text-3xl font-black text-primary mb-1">
                 {certificates.length}
               </div>
-              <div className="text-xs text-gray-500 font-bold uppercase tracking-wide">Certificates</div>
+              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wide">Certificates</div>
+            </div>
+            <div className="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-100 shadow-sm text-center">
+              <div className="text-3xl font-black text-emerald-950 mb-1">
+                ₹{rewardBalance}
+              </div>
+              <div className="text-[10px] text-emerald-800 font-bold uppercase tracking-wide">Reward Wallet</div>
             </div>
           </div>
 
@@ -333,6 +373,94 @@ export default function DashboardHome() {
               className="w-full py-3 bg-white text-blue-900 font-bold rounded-xl text-sm hover:bg-blue-50 transition-colors shadow-md relative z-10 flex justify-center items-center gap-2"
             >
               Go to Assessment <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          {/* Referral Program Card */}
+          <div className="bg-gradient-to-br from-emerald-800 to-teal-900 text-white rounded-[2rem] p-7 shadow-lg shadow-emerald-950/15 relative overflow-hidden space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                <Gift className="w-4 h-4 text-emerald-400" /> Referral Program
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-black bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full uppercase">
+                  ₹{rewardBalance} Earned
+                </span>
+                <span className="text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full uppercase">
+                  {referralCount} Referred
+                </span>
+              </div>
+            </div>
+            <div>
+              <h4 className="font-bold text-lg text-white">Invite Colleagues & Earn</h4>
+              <p className="text-xs text-emerald-100/80 mt-1 leading-relaxed">
+                Colleagues get <strong>10% OFF</strong>, and you earn <strong>₹500 Reward Credit</strong> per enrollment.
+              </p>
+            </div>
+
+            {/* Code Box */}
+            <div className="bg-white/10 backdrop-blur-xs border border-white/20 rounded-xl p-3 flex items-center justify-between">
+              <div className="flex flex-col min-w-0 pr-2">
+                <span className="text-[10px] uppercase font-bold text-emerald-300">Your Code</span>
+                <span className="font-mono font-black text-sm tracking-widest text-emerald-100 truncate">
+                  {referralCode || 'GENERATING...'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!referralCode) return;
+                  navigator.clipboard.writeText(referralCode);
+                  setCopiedRef(true);
+                  setTimeout(() => setCopiedRef(false), 2000);
+                }}
+                className="px-3 py-1.5 bg-white text-emerald-950 rounded-lg text-xs font-bold hover:bg-emerald-50 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs shrink-0"
+              >
+                {copiedRef ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5 text-emerald-800" />}
+                <span>{copiedRef ? 'Copied' : 'Copy Code'}</span>
+              </button>
+            </div>
+
+            {/* Quick Share Actions */}
+            <div className="flex items-center gap-2 pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!referralCode) return;
+                  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+                  const link = `${origin}/register?ref=${referralCode}`;
+                  navigator.clipboard.writeText(link);
+                  setCopiedLink(true);
+                  setTimeout(() => setCopiedLink(false), 2000);
+                }}
+                className="flex-1 py-2 px-3 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border border-white/20 cursor-pointer"
+              >
+                {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Share2 className="w-3.5 h-3.5 text-emerald-300" />}
+                <span>{copiedLink ? 'Link Copied!' : 'Copy Referral Link'}</span>
+              </button>
+              {referralCode && (
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(
+                    `Join me on Hestiya University to upskill in ESG & Sustainability. Use my referral code ${referralCode} to get an instant 10% discount on enrollment: ${
+                      typeof window !== 'undefined' ? window.location.origin : ''
+                    }/register?ref=${referralCode}`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0"
+                  title="Share on WhatsApp"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+            </div>
+
+            <Link
+              href="/dashboard/referrals"
+              className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-colors flex justify-center items-center gap-2 border border-white/15"
+            >
+              View Full Referral Network & Wallet <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 

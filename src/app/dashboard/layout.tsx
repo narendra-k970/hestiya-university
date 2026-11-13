@@ -18,7 +18,8 @@ import {
   Phone,
   Calendar,
   ShieldCheck,
-  ExternalLink
+  ExternalLink,
+  Gift
 } from 'lucide-react';
 
 interface AuthUser {
@@ -189,6 +190,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <span>Certificates</span>
               </div>
               {pathname?.startsWith('/dashboard/certificates') && (
+                <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 ml-2" />
+              )}
+            </Link>
+            <Link 
+              href="/dashboard/referrals" 
+              onClick={() => setIsMobileOpen(false)}
+              className={`group flex items-center justify-between px-3.5 py-3 text-sm rounded-xl transition-all ${
+                pathname?.startsWith('/dashboard/referrals')
+                  ? 'bg-emerald-50 text-emerald-900 font-extrabold border-l-4 border-emerald-600 shadow-2xs' 
+                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-semibold'
+              }`}
+            >
+              <div className="flex items-center min-w-0">
+                <Gift className={`mr-3 flex-shrink-0 h-5 w-5 ${pathname?.startsWith('/dashboard/referrals') ? 'text-emerald-700 stroke-[2.5]' : 'text-gray-400 group-hover:text-primary'}`} />
+                <span>Referrals</span>
+              </div>
+              {pathname?.startsWith('/dashboard/referrals') && (
                 <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 ml-2" />
               )}
             </Link>

@@ -22,7 +22,8 @@ import {
   BookOpen,
   HelpCircle,
   Eye,
-  FileCheck
+  FileCheck,
+  Download
 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -714,7 +715,17 @@ export default function CourseExamPage() {
                       <div><span className="text-stone-400">Score Recorded:</span> <strong className="text-stone-900">{examResult.certificate.score}</strong></div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                    <div className="flex flex-col sm:flex-row flex-wrap items-center gap-3 pt-2">
+                      <Link
+                        href={`${examResult.certificate.verificationUrl}?print=1`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-full sm:w-auto px-6 py-3 bg-[#F59E0B] hover:bg-[#D97706] text-stone-950 rounded-xl text-xs font-bold shadow-md transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Download / Print PDF</span>
+                      </Link>
+
                       <Link
                         href={examResult.certificate.verificationUrl}
                         className="w-full sm:w-auto px-6 py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md transition-all inline-flex items-center justify-center gap-2 cursor-pointer"

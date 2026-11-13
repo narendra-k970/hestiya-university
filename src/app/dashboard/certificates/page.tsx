@@ -10,7 +10,6 @@ import {
   Share2, 
   Check, 
   Copy, 
-  FileText, 
   Building2, 
   Calendar, 
   ArrowRight, 
@@ -331,13 +330,15 @@ export default function UserCertificatesPage() {
                         <span>Download Official Certificate</span>
                       </a>
                     ) : (
-                      <button
-                        disabled
-                        className="px-5 py-2.5 bg-gray-100 text-gray-400 rounded-xl text-xs font-bold cursor-not-allowed inline-flex items-center gap-2"
+                      <Link
+                        href={`/verify/${encodeURIComponent(cert.serial)}?print=1`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-5 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold shadow-sm transition-all transform active:scale-95 inline-flex items-center gap-2"
                       >
-                        <FileText className="w-4 h-4" />
-                        <span>Digital Record Only</span>
-                      </button>
+                        <Download className="w-4 h-4" />
+                        <span>Download / Print PDF</span>
+                      </Link>
                     )}
 
                     {/* Copy Public Verification Link */}

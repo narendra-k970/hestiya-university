@@ -1,20 +1,20 @@
-const { PrismaClient } = require('@prisma/client');
-const bcrypt = require('bcryptjs');
+import { PrismaClient } from "@prisma/client";
+import { hash } from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function createAdmin() {
-  const email = process.argv[2] || 'admin@hestiya.com';
-  const password = process.argv[3] || 'Admin@123';
-  const name = process.argv[4] || 'Admin User';
+  const email = process.argv[2] || "admin@hestiya.com";
+  const password = process.argv[3] || "Admin@123";
+  const name = process.argv[4] || "Admin User";
 
   try {
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await hash(password, 10);
 
     const user = await prisma.user.upsert({
       where: { email: email.toLowerCase().trim() },
       update: {
-        role: 'ADMIN',
+        role: "ADMIN",
         password: hashedPassword,
         name: name,
       },
@@ -22,16 +22,16 @@ async function createAdmin() {
         name: name,
         email: email.toLowerCase().trim(),
         password: hashedPassword,
-        role: 'ADMIN',
+        role: "ADMIN",
       },
     });
 
-    console.log('✅ Admin user created/updated successfully:');
+    console.log("✅ Admin user created/updated successfully:");
     console.log(`   Email:    ${user.email}`);
     console.log(`   Password: ${password}`);
     console.log(`   Role:     ${user.role}`);
   } catch (error) {
-    console.error('❌ Error creating admin user:', error);
+    console.error("❌ Error creating admin user:", error);
   } finally {
     await prisma.$disconnect();
   }

@@ -79,6 +79,7 @@ export default function Footer({ dark = false }: FooterProps) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Enter your corporate email"
+                      suppressHydrationWarning
                       className={`w-full pl-10 pr-4 py-3 rounded-xl text-sm border font-medium outline-none transition-all ${
                         dark
                           ? 'bg-white/10 border-white/20 text-white placeholder-gray-400 focus:border-amber-400 focus:ring-1 focus:ring-amber-400'
@@ -88,6 +89,7 @@ export default function Footer({ dark = false }: FooterProps) {
                   </div>
                   <button
                     type="submit"
+                    suppressHydrationWarning
                     className="px-6 py-3 bg-[#F59E0B] hover:bg-[#D97706] text-stone-950 font-bold text-sm rounded-xl transition-all shadow-sm transform active:scale-95 whitespace-nowrap cursor-pointer"
                   >
                     Subscribe Free

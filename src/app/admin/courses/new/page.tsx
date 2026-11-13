@@ -2,17 +2,22 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Save, Sparkles, BookOpen } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Save, BookOpen, Loader2 } from 'lucide-react';
 
 export default function CreateCoursePage() {
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const [formData, setFormData] = useState({
     title: '',
     slug: '',
-    duration: '4 to 6 hours',
+    duration: '4.5 to 6 hours',
     hook: '',
     description: '',
     audience: 'Corporate executives, university students, ESG practitioners',
-    status: 'DRAFT',
+    status: 'PUBLISHED',
   });
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,8 +34,39 @@ export default function CreateCoursePage() {
     }));
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.title || !formData.slug) {
+      setError('Please provide course title and slug.');
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const res = await fetch('/api/admin/courses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        router.push('/admin/courses');
+      } else {
+        setError(data.error || 'Failed to save course to database.');
+      }
+    } catch (err) {
+      console.error('Save course error:', err);
+      setError('Network error while saving course.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 font-sans">
       
       {/* Top Navigation */}
       <div className="flex items-center justify-between">
@@ -52,15 +88,21 @@ export default function CreateCoursePage() {
         <div className="p-4 sm:p-6 border-b border-gray-100 flex items-center justify-between gap-3">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-gray-900">Create New Course</h2>
-            <p className="text-xs text-gray-500 mt-0.5">Define core syllabus metadata, commercial hook, and audience targeting.</p>
+            <p className="text-xs text-gray-500 mt-0.5">Define core syllabus metadata, commercial hook, and audience targeting in the database.</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
             <BookOpen className="w-5 h-5" />
           </div>
         </div>
 
+        {error && (
+          <div className="mx-6 mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+            {error}
+          </div>
+        )}
+
         {/* Form Body */}
-        <form className="p-4 sm:p-6 space-y-4 sm:space-y-5" onSubmit={(e) => e.preventDefault()}>
+        <form className="p-4 sm:p-6 space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
           
           {/* Title & Slug */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -117,8 +159,8 @@ export default function CreateCoursePage() {
                 onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                 className="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-sm bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
               >
-                <option value="DRAFT">Draft (Internal Review)</option>
                 <option value="PUBLISHED">Published (Visible to Learners)</option>
+                <option value="DRAFT">Draft (Internal Review)</option>
                 <option value="ARCHIVED">Archived</option>
               </select>
             </div>
@@ -179,9 +221,18 @@ export default function CreateCoursePage() {
             </Link>
             <button
               type="submit"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-bold rounded-xl shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 cursor-pointer"
+              disabled={submitting}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-bold rounded-xl shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4" /> Save Course
+              {submitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" /> Saving...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4" /> Save Course
+                </>
+              )}
             </button>
           </div>
 

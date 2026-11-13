@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft, Loader2, AlertCircle, CheckCircle2, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,11 +19,22 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [concurrentNotice, setConcurrentNotice] = useState(false);
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reason') === 'concurrent_session') {
+        setConcurrentNotice(true);
+      }
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+    setConcurrentNotice(false);
 
     if (!email.trim() || !password) {
       setError('Please enter both email and password.');
@@ -62,14 +73,9 @@ export default function LoginPage() {
         }
       }
 
-      // Redirect based on user role (Admin -> /admin, Learner -> /dashboard)
-      setTimeout(() => {
-        if (data.user?.role === 'ADMIN') {
-          router.push('/admin');
-        } else {
-          router.push('/dashboard');
-        }
-      }, 1000);
+      // Immediate clean redirect to ensure fresh cookies & layout state
+      const targetUrl = data.user?.role === 'ADMIN' ? '/admin' : '/dashboard';
+      window.location.href = targetUrl;
 
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -113,6 +119,23 @@ export default function LoginPage() {
         {/* Login Card */}
         <div className="bg-white py-6 px-6 sm:px-8 shadow-lg shadow-gray-200/50 sm:rounded-2xl border border-gray-100">
           
+          {/* Concurrent Session Alert */}
+          {concurrentNotice && (
+            <div className="mb-5 p-4 rounded-2xl bg-amber-50/90 border border-amber-300/80 shadow-xs flex items-start gap-3.5 text-amber-950 animate-in fade-in duration-200">
+              <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                <AlertTriangle className="w-4 h-4" />
+              </div>
+              <div className="space-y-1 min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-amber-950 tracking-tight">
+                  Signed Out from Another Device
+                </h3>
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  Your account was logged in from another device or browser. To maintain account security, your previous session was ended. Please sign in again to continue on this device.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Error Alert */}
           {error && (
             <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2.5 text-red-700 text-xs sm:text-sm animate-in fade-in duration-200">

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { 
   ArrowRight, 
   CheckCircle2, 
@@ -10,30 +11,43 @@ import {
   ShieldCheck, 
   BookOpen, 
   Clock, 
-  Globe, 
   Sparkles, 
   FileCheck, 
   ChevronDown, 
-  ChevronRight,
+  ChevronRight, 
   ExternalLink,
   Users,
   Layers,
   Factory,
   BarChart3,
   Check,
-  Menu,
-  X
+  Search,
+  Building2,
+  Mail
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 
 export default function Home() {
+  const router = useRouter();
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const [verifySerialInput, setVerifySerialInput] = useState('');
 
   const toggleFaq = (index: number) => {
     setActiveFaq(activeFaq === index ? null : index);
   };
 
+  const handleVerifySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanSerial = verifySerialInput.trim();
+    if (cleanSerial) {
+      router.push(`/verify/${encodeURIComponent(cleanSerial)}`);
+    } else {
+      router.push(`/verify/HEST-2026-X89K2`);
+    }
+  };
+
+  // Course data preserved as instructed
   const courses = [
     {
       id: 1,
@@ -41,16 +55,16 @@ export default function Home() {
       title: "ESG Basics for Fashion & Manufacturing Supply Chains",
       badge: "Flagship Program",
       hook: "A company can look spotless on financial audits and still be sitting on a catastrophic Scope 3 liability nobody was tracking.",
-      duration: "4.5 – 6 hours",
+      duration: "4.5 to 6 hours",
       modules: 7,
       lessons: 22,
       level: "All Levels",
       image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=1200&auto=format&fit=crop",
       highlights: [
-        "Tier 1 to Tier 4 supply chain mapping",
-        "Wet processing, dyeing & ZDHC chemical compliance",
-        "Scope 1, 2 vs Scope 3 greenhouse gas calculations",
-        "German LkSG & EU CSDDD regulatory readiness"
+        "Map Tier 1 to Tier 4 suppliers and find where the footprint hides",
+        "Understand wet processing, dyeing and ZDHC chemical compliance",
+        "Calculate Scope 1, 2 and 3 greenhouse gas emissions",
+        "Prepare for German LkSG and EU CSDDD requirements"
       ]
     },
     {
@@ -59,58 +73,155 @@ export default function Home() {
       title: "Carbon Markets & I-RECs Fundamentals",
       badge: "Specialized Track",
       hook: "Every company wants to be seen as sustainable, but wanting it and proving it through genuine additionality are very different things.",
-      duration: "4.5 – 6 hours",
+      duration: "4.5 to 6 hours",
       modules: 7,
       lessons: 25,
       level: "Intermediate",
       image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=1200&auto=format&fit=crop",
       highlights: [
-        "Voluntary (VCM) vs Compliance (EU ETS) markets",
-        "Additionality, permanence & baseline validation",
-        "International Renewable Energy Certificates (I-RECs)",
-        "Mitigating greenwashing and carbon credit double-counting"
+        "Compare voluntary and compliance carbon markets, including the EU ETS",
+        "Test credits for additionality, permanence and baseline validation",
+        "Understand how I-RECs work and where they fit in Scope 2 reporting",
+        "Spot greenwashing and double counting"
       ]
     }
   ];
 
   const frameworks = [
     { name: "GHG Protocol", desc: "Scope 1, 2 & 3 Standard" },
-    { name: "EU CSDDD & CSRD", desc: "Mandatory Corporate Due Diligence" },
+    { name: "EU CSDDD & CSRD", desc: "Omnibus I Aligned Due Diligence" },
     { name: "German LkSG", desc: "Supply Chain Due Diligence Act" },
-    { name: "ZDHC Standard", desc: "Chemical Roadmap to Zero" },
+    { name: "ZDHC Standard", desc: "Chemical Management to Zero" },
     { name: "I-REC Standard", desc: "Verifiable Renewable Energy" },
-    { name: "ILO Conventions", desc: "Fundamental Rights at Work" }
+    { name: "ILO Conventions", desc: "Fundamental Labour Rights" }
   ];
 
+  // Exactly 8 FAQs from Google Doc
   const faqs = [
     {
-      question: "Are there any prerequisites to enroll in Hestiya courses?",
-      answer: "No prior background in ESG, carbon accounting, or auditing is required. Every program is built from the ground up: key terms are defined before they are used, and complex regulations like Scope 3 and EU CSDDD are broken down through concrete factory scenarios."
+      question: "What are the best sustainability courses for supply chain professionals?",
+      answer: "The best ones teach applied skills: supplier mapping, Scope 1, 2 and 3 emissions, and audit readiness. Hestiya offers two self-paced courses built this way, each taking 4.5 to 6 hours and ending in a verifiable certificate."
     },
     {
-      question: "How are the assessments conducted, and what is the passing threshold?",
-      answer: "Each course ends with a comprehensive multiple-choice assessment covering real-world auditing and compliance scenarios. The passing threshold is set at 80%. If you do not pass on your first attempt, you can review the curriculum and retake the test at no extra charge."
+      question: "What is Scope 3 and why does it matter?",
+      answer: "Scope 3 covers all indirect emissions in a company’s value chain, such as purchased goods, transport and product use. It is often the largest share of a footprint, and buyers increasingly ask suppliers for this data."
     },
     {
-      question: "How do employers verify my Hestiya University certificate?",
-      answer: "Every certificate issued contains a unique, tamper-proof serial number (e.g., HEST-2026-X89K2) and a scannable QR code linking to our public verification portal. Employers, auditors, and recruiters can verify your credential status and completion date instantly with zero friction."
+      question: "What is an I-REC?",
+      answer: "An I-REC (International Renewable Energy Certificate) shows that one megawatt-hour of electricity came from a renewable source. Companies use I-RECs to support market-based Scope 2 claims."
     },
     {
-      question: "Is the learning self-paced or tied to specific live cohort times?",
-      answer: "All courses are fully self-paced, allowing you to learn on your own schedule. Lessons range from 12 to 20 minutes with inline checkpoint quizzes, so you can make progress whether you have 30 minutes during lunch or an afternoon dedicated to study."
+      question: "How do voluntary and compliance carbon markets differ?",
+      answer: "Compliance markets, such as the EU Emissions Trading System, are created by law and require regulated companies to hold allowances. Voluntary markets let organisations buy credits by choice to fund reductions or removals."
     },
     {
-      question: "Can I enroll a corporate team or an entire sustainability department?",
-      answer: "Yes. We offer institutional onboarding with team progress dashboards, aggregate completion reports, and dedicated assessment tracking. Contact our team or sign up your managers to get started."
+      question: "Do CSRD, CSDDD and LkSG still matter after the EU Omnibus changes?",
+      answer: "Yes, in narrower form. Directive (EU) 2026/470, in force since 18 March 2026, limits CSRD and CSDDD to larger companies. Germany’s LkSG keeps core due diligence duties but drops annual reporting. Suppliers to in-scope companies still receive data requests."
+    },
+    {
+      question: "How are Hestiya’s assessments conducted, and what is the pass mark?",
+      answer: "Courses are self-paced with checkpoint quizzes after each module. The pass mark is 80%, and retakes are included. Once you pass, your certificate is issued with a unique serial number."
+    },
+    {
+      question: "How can employers verify a Hestiya University certificate?",
+      answer: "Every certificate has a unique serial number, such as HEST-2026-X89K2. Employers and auditors can enter it on Hestiya’s public verification page to confirm the holder, course and status."
+    },
+    {
+      question: "Who are Hestiya’s sustainability courses for, and how long do they take?",
+      answer: "They suit supply chain and sourcing teams, ESG leads, auditors, legal counsel, students and career changers. Each course is self-paced and takes 4.5 to 6 hours, with no live schedule."
+    }
+  ];
+
+  const whatYouWillLearn = [
+    {
+      id: "01",
+      question: "How do ESG and supply chains connect?",
+      answer: "You will map a supply chain from Tier 1 to Tier 4 and separate what a company controls directly from what sits with its suppliers. That distinction decides which emissions and risks a business can act on first.",
+      icon: Factory,
+      accent: "bg-amber-100 text-amber-900 border-amber-200"
+    },
+    {
+      id: "02",
+      question: "What are Scope 1, 2 and 3 emissions?",
+      answer: "Under the GHG Protocol, Scope 1 covers direct emissions from sources a company owns or controls, and Scope 2 covers emissions from the electricity, steam, heat or cooling it buys. Scope 3 covers all other indirect emissions in the value chain, from purchased goods to the use of products, and the GHG Protocol sorts them into 15 categories. You will learn how to calculate each scope and where the data comes from.",
+      icon: BarChart3,
+      accent: "bg-emerald-100 text-emerald-900 border-emerald-200"
+    },
+    {
+      id: "03",
+      question: "How do carbon markets and I-RECs work?",
+      answer: "Carbon markets trade credits that represent emission reductions or removals. You will learn the difference between voluntary markets and compliance markets such as the EU Emissions Trading System, and how additionality, permanence and baseline validation affect a credit’s quality. An I-REC (International Renewable Energy Certificate) is a tracking certificate for renewable electricity, and you will learn how it supports Scope 2 reporting.",
+      icon: Award,
+      accent: "bg-blue-100 text-blue-900 border-blue-200"
+    },
+    {
+      id: "04",
+      question: "What does environmental compliance look like in practice?",
+      answer: "You will study textile wet processing, chemical management under ZDHC, labour principles and governance, and what auditors look for when they check a factory. The aim is audit readiness: knowing what evidence to hold before someone asks for it.",
+      icon: ShieldCheck,
+      accent: "bg-purple-100 text-purple-900 border-purple-200"
+    }
+  ];
+
+  const targetAudiences = [
+    {
+      number: "01",
+      title: "Supply chain and sourcing teams",
+      desc: "Learn to map suppliers, ask better questions about materials and processes, and respond when a customer requests emissions or due diligence data.",
+      bg: "bg-amber-50 border-amber-200 text-amber-900"
+    },
+    {
+      number: "02",
+      title: "Sustainability and ESG leads",
+      desc: "Build a working grasp of Scope 1, 2 and 3 accounting and carbon market claims. These are sustainability management courses in the practical sense: they help you decide what to measure and what to say.",
+      bg: "bg-emerald-50 border-emerald-200 text-emerald-900"
+    },
+    {
+      number: "03",
+      title: "Auditors and legal counsel",
+      desc: "See how environmental and labour risks appear on the factory floor, and which evidence supports a compliance or due diligence position.",
+      bg: "bg-blue-50 border-blue-200 text-blue-900"
+    },
+    {
+      number: "04",
+      title: "Students and career changers",
+      desc: "Gain a credential and a vocabulary that sustainability employers recognise, from the GHG Protocol to I-RECs.",
+      bg: "bg-purple-50 border-purple-200 text-purple-900"
+    }
+  ];
+
+  const assessmentSteps = [
+    {
+      step: "1",
+      title: "Enroll and start straight away",
+      description: "Access is instant, and there is no live class schedule to fit around."
+    },
+    {
+      step: "2",
+      title: "Learn in short lessons",
+      description: "Each lesson takes 12 to 20 minutes, so you can fit a module between meetings."
+    },
+    {
+      step: "3",
+      title: "Check your understanding",
+      description: "Checkpoint quizzes test each module as you go."
+    },
+    {
+      step: "4",
+      title: "Pass at 80%",
+      description: "The pass mark is 80%, because audit work leaves little room for guesswork. Retakes are included."
+    },
+    {
+      step: "5",
+      title: "Earn your certificate",
+      description: "Pass, and your certificate is issued with its own serial number."
     }
   ];
 
   return (
     <div className="min-h-screen font-sans text-stone-900 selection:bg-amber-300 selection:text-stone-950 flex flex-col bg-[#F7F5F0]">
       
-      {/* 
-        Terra.do-Style Dotted Warm Background Wrapper 
-      */}
+      {/* Hero & Top Navigation Container */}
       <div 
         className="relative w-full overflow-hidden"
         style={{
@@ -126,63 +237,59 @@ export default function Home() {
         {/* Navigation Bar */}
         <Header />
 
-        {/* 
-          Hero Section (Terra.do Inspired: High Energy, Editorial, Human-Centric) 
-        */}
-        <section className="pt-14 pb-20 lg:pt-20 lg:pb-28 max-w-7xl mx-auto px-6">
+        {/* Hero Section */}
+        <section className="pt-14 pb-20 lg:pt-20 lg:pb-24 max-w-7xl mx-auto px-6">
           <div className="max-w-4xl mx-auto text-center space-y-7">
             
-            {/* Urgent Announcement Pill */}
+            {/* Value Proposition Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] text-xs sm:text-sm font-bold shadow-xs">
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-              <span>2026 Cohorts & Self-Paced Access Now Open</span>
-              <span className="hidden sm:inline text-amber-400">•</span>
-              <span className="hidden sm:inline font-semibold">Verified Certificates Included</span>
+              <span>Self-paced · Retakes included · Verifiable certificate</span>
             </div>
 
-            {/* Bold Terra.do Style Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-stone-950 leading-[1.12]">
-              Action-driven education for the{' '}
+            {/* Main Headline from Google Doc */}
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-stone-950 leading-[1.14]">
+              Sustainability Courses for{' '}
               <span className="text-emerald-800 underline decoration-amber-400 decoration-wavy decoration-from-font">
-                sustainable supply chain
+                ESG, Scope 3 & Carbon Markets
               </span>{' '}
-              era.
+              Professionals
             </h1>
 
-            {/* Subheading */}
-            <p className="text-lg sm:text-xl text-stone-600 max-w-2xl mx-auto font-normal leading-relaxed">
-              Master the supply chain risks that balance sheets never see. Practical training on Scope 3 GHG accounting, factory ESG forensics, German LkSG & EU CSDDD compliance, and verifiable carbon credits.
+            {/* Subheading from Google Doc */}
+            <p className="text-lg sm:text-xl text-stone-700 max-w-3xl mx-auto font-normal leading-relaxed">
+              Hestiya University teaches the practical side of sustainable supply chains: mapping suppliers, calculating Scope 1, 2 and 3 emissions, and understanding carbon markets and I-RECs. Learn at your own pace, pass at 80%, and earn a certificate that employers and auditors can verify.
             </p>
 
-            {/* Dual CTAs (Amber Primary + Warm Stone Outline) */}
+            {/* Hero CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-3">
               <Link 
                 href="/courses" 
                 className="w-full sm:w-auto px-8 py-4 bg-[#F59E0B] hover:bg-[#D97706] text-stone-950 rounded-xl font-bold text-base shadow-[0_4px_16px_rgba(245,158,11,0.35)] transition-all transform hover:-translate-y-0.5 inline-flex items-center justify-center gap-2"
               >
-                Explore All Courses <ArrowRight className="w-4 h-4" />
+                Explore sustainability courses <ArrowRight className="w-4 h-4" />
               </Link>
               <Link 
-                href="/courses/esg-basics-supply-chains" 
+                href="/register" 
                 className="w-full sm:w-auto px-8 py-4 bg-white hover:bg-stone-50 text-stone-900 border border-[#DDD6C8] rounded-xl font-semibold text-base shadow-xs hover:border-stone-400 transition-all inline-flex items-center justify-center gap-2"
               >
-                View Flagship Syllabus
+                Enrol now
               </Link>
             </div>
 
-            {/* Trust Badges Strip */}
+            {/* Trust Points */}
             <div className="pt-8 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm text-stone-600">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span><strong>100% Self-Paced</strong> with checkpoint quizzes</span>
+                <span><strong>Self-paced</strong> · 12 to 20 minute lessons</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span><strong>Public Verification Link</strong> on all certificates</span>
+                <span><strong>Retakes included</strong> · 80% passing standard</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span><strong>80% Passing Mark</strong> ensures industry rigor</span>
+                <span><strong>Verifiable certificate</strong> with unique serial number</span>
               </div>
             </div>
 
@@ -191,10 +298,28 @@ export default function Home() {
 
       </div>
 
-      {/* 
-        Institutional Frameworks & Directives Ribbon 
-      */}
-      <section className="bg-white border-y border-[#E7E2D7] py-8">
+      {/* Narrative Section: Online sustainability courses built for real supply chain work */}
+      <section className="bg-white border-y border-[#E7E2D7] py-16">
+        <div className="max-w-4xl mx-auto px-6 text-center space-y-6">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-100 text-stone-800 text-xs font-bold uppercase tracking-wider">
+            Built for Practice
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight leading-tight">
+            Online sustainability courses built for real supply chain work
+          </h2>
+          <div className="space-y-4 text-stone-700 text-base sm:text-lg leading-relaxed text-left sm:text-center">
+            <p>
+              Hestiya University offers online sustainability courses for people who work in supply chains, ESG, audit and compliance. Each course is self-paced, runs 4.5 to 6 hours, and ends with an assessment and a serial-numbered certificate. The courses cover ESG fundamentals, Scope 3 emissions, carbon markets, I-RECs and the rules that shape supplier due diligence, including the GHG Protocol, the EU’s CSRD and CSDDD, and Germany’s LkSG.
+            </p>
+            <p className="text-stone-600 text-base">
+              You will not find theory for its own sake here. Lessons are 12 to 20 minutes long and use situations you will meet at work: a supplier asking for emissions data, an audit of a dyehouse, a renewable energy claim that needs checking.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Regulatory Standards & Frameworks Ribbon */}
+      <section className="bg-[#FAF8F5] border-b border-[#E7E2D7] py-8">
         <div className="max-w-7xl mx-auto px-6">
           <p className="text-center text-xs font-bold uppercase tracking-wider text-stone-500 mb-6">
             Curriculum mapped to global regulatory standards & carbon directives
@@ -203,7 +328,7 @@ export default function Home() {
             {frameworks.map((fw, idx) => (
               <div 
                 key={idx} 
-                className="bg-[#FAF8F5] border border-[#EBE7DF] rounded-xl p-3.5 text-center flex flex-col justify-center items-center hover:border-emerald-500 transition-colors"
+                className="bg-white border border-[#EBE7DF] rounded-xl p-3.5 text-center flex flex-col justify-center items-center hover:border-emerald-500 transition-colors shadow-2xs"
               >
                 <span className="font-bold text-xs text-stone-900">{fw.name}</span>
                 <span className="text-[11px] text-stone-500 mt-0.5">{fw.desc}</span>
@@ -213,236 +338,76 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 
-        Featured Flagship Program Spotlight (Terra.do "Learning for Action" Style) 
-      */}
-      <section className="py-20 bg-[#FAF8F5] border-b border-[#E7E2D7]">
-        <div className="max-w-7xl mx-auto px-6">
-          
-          <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" /> Flagship Certification
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
-              Deep dive into the supply chain reality.
-            </h2>
-            <p className="text-stone-600 text-base sm:text-lg">
-              Follow our signature program built to expose how operational decisions create silent ESG liabilities across global supplier tiers.
-            </p>
-          </div>
-
-          {/* Large Editorial Feature Card */}
-          <div className="bg-white rounded-3xl border border-[#E5E0D8] shadow-[0_12px_40px_rgba(0,0,0,0.04)] overflow-hidden">
-            <div className="grid lg:grid-cols-12 gap-0">
-              
-              {/* Left Column: Narrative Hook & Breakdown */}
-              <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-between space-y-8">
-                <div className="space-y-5">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs">
-                      Comprehensive 7-Module Masterclass
-                    </span>
-                    <span className="flex items-center gap-1 text-xs font-semibold text-stone-500">
-                      <Clock className="w-3.5 h-3.5 text-stone-400" /> 4.5 – 6 Hours
-                    </span>
-                    <span className="flex items-center gap-1 text-xs font-semibold text-stone-500">
-                      <BookOpen className="w-3.5 h-3.5 text-stone-400" /> 22 Applied Lessons
-                    </span>
-                  </div>
-
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-stone-950 leading-tight">
-                    ESG Basics for Fashion & Manufacturing Supply Chains
-                  </h3>
-
-                  <blockquote className="border-l-4 border-amber-400 pl-4 py-1 italic text-stone-700 text-sm sm:text-base leading-relaxed">
-                    &ldquo;For decades, supply chains ran on three numbers: cost, speed, and quality. Today, they run on a fourth: verifiability. The gap between what a company controls and what it is responsible for is where ESG risk collects.&rdquo;
-                  </blockquote>
-
-                  <p className="text-sm text-stone-600 leading-relaxed">
-                    In this flagship program, you follow the forensic case study of a single company through every supplier tier—from clean corporate audit reports to unverified subcontractor failures, wastewater dyeing violations, and Scope 3 emissions traps.
-                  </p>
-
-                  {/* Program Curriculum Highlights */}
-                  <div className="grid sm:grid-cols-2 gap-3 pt-2">
-                    <div className="flex items-start gap-2.5">
-                      <div className="mt-1 w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </div>
-                      <span className="text-xs sm:text-sm text-stone-700 font-medium">
-                        Tier 1 vs Tier 4 facility traceability
-                      </span>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                      <div className="mt-1 w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </div>
-                      <span className="text-xs sm:text-sm text-stone-700 font-medium">
-                        Wastewater testing & ZDHC guidelines
-                      </span>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                      <div className="mt-1 w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </div>
-                      <span className="text-xs sm:text-sm text-stone-700 font-medium">
-                        Scope 3 greenhouse gas calculations
-                      </span>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                      <div className="mt-1 w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
-                        <Check className="w-3 h-3 stroke-[3]" />
-                      </div>
-                      <span className="text-xs sm:text-sm text-stone-700 font-medium">
-                        ILO labour rights & supplier reality
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card CTA */}
-                <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <Link 
-                    href="/courses/esg-basics-supply-chains" 
-                    className="px-6 py-3.5 bg-stone-950 hover:bg-emerald-900 text-white font-bold rounded-xl text-sm transition-all text-center inline-flex items-center justify-center gap-2"
-                  >
-                    Start Flagship Course <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <Link 
-                    href="/courses/esg-basics-supply-chains" 
-                    className="px-6 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold rounded-xl text-sm transition-all text-center"
-                  >
-                    View Full 7-Module Syllabus
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Column: Visual Specs & Course Structure Preview */}
-              <div className="lg:col-span-5 bg-gradient-to-br from-stone-900 to-[#0F1E19] text-white p-8 sm:p-12 flex flex-col justify-between">
-                <div className="space-y-6">
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    <Award className="w-3.5 h-3.5" /> Certificate Program
-                  </div>
-
-                  <h4 className="text-xl font-bold text-white">Course Syllabus Snapshot</h4>
-
-                  <div className="space-y-3">
-                    <div className="bg-white/10 rounded-xl p-3.5 border border-white/10">
-                      <div className="flex justify-between items-center text-xs font-bold text-amber-300 mb-1">
-                        <span>Module 01</span>
-                        <span>45 Mins</span>
-                      </div>
-                      <p className="text-sm font-semibold text-white">ESG Fundamentals & Direct Control vs Scope 3</p>
-                    </div>
-
-                    <div className="bg-white/10 rounded-xl p-3.5 border border-white/10">
-                      <div className="flex justify-between items-center text-xs font-bold text-amber-300 mb-1">
-                        <span>Module 02</span>
-                        <span>50 Mins</span>
-                      </div>
-                      <p className="text-sm font-semibold text-white">Where the Footprint Hides: Textile Wet Processing</p>
-                    </div>
-
-                    <div className="bg-white/10 rounded-xl p-3.5 border border-white/10">
-                      <div className="flex justify-between items-center text-xs font-bold text-amber-300 mb-1">
-                        <span>Module 03</span>
-                        <span>60 Mins</span>
-                      </div>
-                      <p className="text-sm font-semibold text-white">Carbon Credits, I-RECs & Scope 2 Energy Tracking</p>
-                    </div>
-
-                    <div className="bg-white/10 rounded-xl p-3.5 border border-white/10">
-                      <div className="flex justify-between items-center text-xs font-bold text-amber-300 mb-1">
-                        <span>Module 04 – 07</span>
-                        <span>4 Modules</span>
-                      </div>
-                      <p className="text-sm font-semibold text-white">Labour Principles, Governance & Audit Readiness</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-white/15 flex items-center justify-between text-xs text-stone-300">
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" /> Serial-Numbered Certificate
-                  </span>
-                  <span className="font-semibold text-amber-300">80% Pass Required</span>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* 
-        The 3 Pillars of Hestiya (Educational Philosophy / About Hestiya University) 
-      */}
-      <section id="about" className="py-20 bg-white scroll-mt-20">
-        <div id="why-hestiya" className="scroll-mt-20" />
+      {/* Section: What will you learn in Hestiya’s sustainability courses? */}
+      <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-6">
           
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-100 text-stone-800 text-xs font-bold uppercase tracking-wider">
-              Educational Philosophy
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
+              Core Curriculum Focus
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
-              Designed for real audits, not corporate rhetoric.
+              What will you learn in Hestiya’s sustainability courses?
             </h2>
             <p className="text-stone-600 text-base sm:text-lg">
-              Most ESG training offers generic declarations. Hestiya University teaches the operational forensics required when regulators and auditors show up.
+              Designed around concrete commercial challenges, compliance investigations, and carbon accounting workflows.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 gap-8">
+            {whatYouWillLearn.map((item) => {
+              const IconComponent = item.icon;
+              return (
+                <div 
+                  key={item.id}
+                  className="bg-[#FAF8F5] border border-[#E7E2D7] rounded-3xl p-8 hover:border-emerald-600 transition-all hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] flex flex-col justify-between"
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono font-bold text-stone-400">
+                        TOPIC {item.id}
+                      </span>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.accent}`}>
+                        <IconComponent className="w-5 h-5" />
+                      </div>
+                    </div>
+                    <h3 className="text-xl font-bold text-stone-950">
+                      {item.question}
+                    </h3>
+                    <p className="text-sm text-stone-600 leading-relaxed">
+                      {item.answer}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Green Skills Callout Banner */}
+          <div className="mt-12 bg-gradient-to-br from-emerald-900 to-stone-950 text-white rounded-3xl p-8 sm:p-10 shadow-lg relative overflow-hidden">
+            <div className="absolute -top-16 -right-16 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
             
-            {/* Pillar 1 */}
-            <div className="bg-[#FAF8F5] border border-[#E7E2D7] rounded-3xl p-8 hover:border-emerald-600 transition-all hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] group">
-              <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Factory className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-950 mb-3">
-                Factory-Floor Forensics
+            <div className="relative z-10 max-w-3xl space-y-4">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 text-xs font-bold uppercase tracking-wider border border-emerald-400/30">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Market Context
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Green skills that supply chain teams are asked for now
               </h3>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                We trace the physical reality: wastewater effluent test logs, unapproved sub-contracting shifts, cotton ginning origins, and hazardous chemical runoffs. You learn what happens on the ground, not in a press release.
+              <p className="text-stone-200 text-sm sm:text-base leading-relaxed">
+                Green skills are the knowledge and abilities needed to measure, reduce and report environmental impact. For supply chain, sourcing and compliance teams, that now means reading emissions data, questioning sustainability claims and answering due diligence questionnaires.
+              </p>
+              <p className="text-stone-300 text-sm leading-relaxed pt-1">
+                The EU has narrowed CSRD and CSDDD through its Omnibus I reforms, and Germany has moved to drop LkSG’s annual reporting duty. Large buyers still ask suppliers for evidence, and a professional who can produce it is useful in any of those regimes.
               </p>
             </div>
-
-            {/* Pillar 2 */}
-            <div className="bg-[#FAF8F5] border border-[#E7E2D7] rounded-3xl p-8 hover:border-emerald-600 transition-all hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] group">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Layers className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-950 mb-3">
-                Self-Paced Precision
-              </h3>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Structured for busy executives, auditors, and students. Concise 12 to 20 minute lessons featuring checkpoint quizzes, case study narratives, and actionable takeaway summaries with no filler.
-              </p>
-            </div>
-
-            {/* Pillar 3 */}
-            <div className="bg-[#FAF8F5] border border-[#E7E2D7] rounded-3xl p-8 hover:border-emerald-600 transition-all hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] group">
-              <div className="w-14 h-14 rounded-2xl bg-blue-100 text-blue-800 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Award className="w-7 h-7" />
-              </div>
-              <h3 className="text-xl font-bold text-stone-950 mb-3">
-                Verifiable Credentials
-              </h3>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Passing our 80% benchmark grants a cryptographic Hestiya certificate with a public URL and serial code. Add it to LinkedIn, present it to employers, and demonstrate verifiable mastery.
-              </p>
-            </div>
-
           </div>
 
         </div>
       </section>
 
-      {/* 
-        Live Course Catalog Section 
-      */}
-      <section className="py-20 bg-[#FAF8F5] border-t border-[#E7E2D7]">
+      {/* Course Catalog Section (Courses preserved as requested) */}
+      <section id="courses" className="py-20 bg-[#FAF8F5] border-t border-[#E7E2D7]">
         <div className="max-w-7xl mx-auto px-6">
           
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
@@ -451,14 +416,17 @@ export default function Home() {
                 Course Catalog
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
-                Explore our certification programs
+                Explore our sustainability certification courses
               </h2>
+              <p className="text-stone-600 text-sm sm:text-base mt-2">
+                Both courses are environmental sustainability courses built around compliance tasks, and each one ends with a certificate you can verify.
+              </p>
             </div>
             <Link 
               href="/courses" 
               className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-800 hover:text-emerald-950 hover:underline"
             >
-              Browse complete syllabus archive <ChevronRight className="w-4 h-4" />
+              See all sustainability courses <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -504,10 +472,10 @@ export default function Home() {
                     </p>
 
                     <div className="pt-2 space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-wider text-stone-400">Key Focus Areas:</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-stone-400">Key Syllabus Focus:</p>
                       {course.highlights.map((h, i) => (
-                        <div key={i} className="flex items-center gap-2 text-xs text-stone-700">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                        <div key={i} className="flex items-start gap-2 text-xs text-stone-700">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
                           <span>{h}</span>
                         </div>
                       ))}
@@ -521,13 +489,13 @@ export default function Home() {
                     href={`/courses/${course.slug}`}
                     className="w-full py-3 px-4 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 font-semibold text-xs sm:text-sm transition-colors text-center cursor-pointer"
                   >
-                    View Syllabus
+                    View the syllabus
                   </Link>
                   <Link 
                     href={`/register?course=${course.slug}`}
                     className="w-full py-3 px-4 rounded-xl bg-stone-900 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    Enroll Now <ArrowRight className="w-4 h-4" />
+                    Enroll in {course.id === 1 ? 'ESG Basics' : 'Carbon Markets & I-RECs'} <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
 
@@ -538,9 +506,87 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 
-        Cryptographic Certificate & Verification Showcase 
-      */}
+      {/* Section: Who are these sustainability courses for? */}
+      <section className="py-20 bg-white border-t border-[#E7E2D7]">
+        <div className="max-w-7xl mx-auto px-6">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-100 text-stone-800 text-xs font-bold uppercase tracking-wider">
+              Audience & Purpose
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
+              Who are these sustainability courses for?
+            </h2>
+            <p className="text-stone-600 text-base sm:text-lg">
+              The courses suit anyone who needs to turn sustainability requirements into daily work. You do not need to be a specialist to start.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {targetAudiences.map((aud) => (
+              <div 
+                key={aud.number}
+                className="bg-[#FAF8F5] border border-[#E5E0D8] p-6 rounded-2xl space-y-3 hover:border-emerald-500 transition-all hover:shadow-xs flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-xl bg-stone-200 text-stone-800 flex items-center justify-center font-bold text-sm">
+                    {aud.number}
+                  </div>
+                  <h4 className="font-bold text-stone-900 text-base">
+                    {aud.title}
+                  </h4>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    {aud.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      {/* Section: How do Hestiya’s online courses and assessments work? */}
+      <section className="py-20 bg-[#FAF8F5] border-t border-[#E7E2D7]">
+        <div className="max-w-7xl mx-auto px-6">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider">
+              Assessment Flow
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
+              How do Hestiya’s online courses and assessments work?
+            </h2>
+            <p className="text-stone-600 text-base sm:text-lg">
+              A clear 5-step learning workflow designed to fit around your existing professional commitments.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-5 gap-4">
+            {assessmentSteps.map((s) => (
+              <div 
+                key={s.step} 
+                className="bg-white border border-[#E5E0D8] p-6 rounded-2xl space-y-3 relative flex flex-col justify-between"
+              >
+                <div className="space-y-2">
+                  <div className="w-8 h-8 rounded-full bg-amber-400 text-stone-950 font-extrabold flex items-center justify-center text-sm">
+                    {s.step}
+                  </div>
+                  <h3 className="font-bold text-stone-900 text-sm leading-snug pt-1">
+                    {s.title}
+                  </h3>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    {s.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      {/* Section: A sustainability certificate online that employers can verify */}
       <section id="credentials" className="py-20 bg-white border-t border-[#E7E2D7]">
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
@@ -552,50 +598,73 @@ export default function Home() {
               </span>
               
               <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight leading-tight">
-                A certificate that employers and auditors can actually verify.
+                A sustainability certificate online that employers can verify
               </h2>
 
               <p className="text-stone-600 text-base leading-relaxed">
-                In an era of rampant greenwashing claims, PDF certificates without proof carry zero weight. Every Hestiya University graduate receives an immutable, publicly verifiable record.
+                Anyone can claim a course on a CV. A Hestiya certificate carries a unique serial number (for example, <code className="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono font-semibold">HEST-2026-X89K2</code>), a score and a public verification link, so an employer, client or auditor can check it themselves.
               </p>
 
               <div className="space-y-4 pt-2">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-emerald-50 text-emerald-800 mt-1">
+                  <div className="p-2 rounded-lg bg-emerald-50 text-emerald-800 mt-1 flex-shrink-0">
                     <FileCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-stone-900 text-sm">Unique Serial Number Tracking</h4>
-                    <p className="text-xs text-stone-600 mt-0.5">
-                      Each credential is coded with a unique cryptographic hash (e.g. <code className="bg-stone-100 px-1.5 py-0.5 rounded text-stone-800 font-mono">HEST-2026-X89K2</code>) linked directly to our central register.
+                    <h3 className="font-bold text-stone-900 text-sm">Serial number tracking</h3>
+                    <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
+                      Every certificate has its own number, which is looked up in the Hestiya registry.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-amber-50 text-amber-800 mt-1">
+                  <div className="p-2 rounded-lg bg-amber-50 text-amber-800 mt-1 flex-shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-stone-900 text-sm">Public verification</h3>
+                    <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
+                      Enter the serial number on the verification page to see the holder, course and status.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="p-2 rounded-lg bg-blue-50 text-blue-800 mt-1 flex-shrink-0">
                     <ExternalLink className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-stone-900 text-sm">One-Click LinkedIn & Resume Sharing</h4>
-                    <p className="text-xs text-stone-600 mt-0.5">
-                      Recruiters and corporate partners can verify test scores, curriculum versions, and issue dates with a single click.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-stone-100 text-stone-800 mt-1">
-                    <Award className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-stone-900 text-sm">Rigorous 80% Passing Threshold</h4>
-                    <p className="text-xs text-stone-600 mt-0.5">
-                      No participation trophies. Candidates must demonstrate firm mastery of auditing logic, Scope 3 definitions, and compliance rules.
+                    <h3 className="font-bold text-stone-900 text-sm">One-click sharing</h3>
+                    <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
+                      Add the certificate to LinkedIn or your resume with a tamper-proof verification link.
                     </p>
                   </div>
                 </div>
               </div>
+
+              {/* Serial Verification Form */}
+              <div className="pt-4">
+                <form onSubmit={handleVerifySubmit} className="flex flex-col sm:flex-row gap-2 max-w-md">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input 
+                      type="text"
+                      placeholder="e.g. HEST-2026-X89K2"
+                      value={verifySerialInput}
+                      onChange={(e) => setVerifySerialInput(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 bg-[#FAF8F5] border border-[#DDD6C8] rounded-xl text-xs sm:text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-5 py-3 bg-stone-950 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Verify Certificate
+                  </button>
+                </form>
+              </div>
+
             </div>
 
             {/* Right Column: Visual Certificate Card Mockup */}
@@ -611,7 +680,7 @@ export default function Home() {
                   <div className="flex items-center justify-between border-b border-stone-200 pb-4">
                     <div className="flex items-center gap-2">
                       <Image src="/images/logo.png" alt="Hestiya" width={28} height={28} className="w-7 h-7 object-contain" />
-                      <span className="font-extrabold text-sm tracking-tight text-stone-900">
+                      <span className="font-extrabold text-sm tracking-tight text-stone-950">
                         HESTIYA UNIVERSITY
                       </span>
                     </div>
@@ -647,9 +716,12 @@ export default function Home() {
                 </div>
 
                 <div className="text-center pt-4">
-                  <span className="text-xs text-stone-500">
-                    Tamper-proof verifiable link issued on completion of assessment
-                  </span>
+                  <Link 
+                    href="/verify/HEST-2026-X89K2"
+                    className="text-xs text-emerald-800 hover:text-emerald-950 font-semibold underline"
+                  >
+                    Click to preview public live verification page
+                  </Link>
                 </div>
 
               </div>
@@ -659,86 +731,47 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 
-        Who This Is For (Audience Grid) 
-      */}
-      <section className="py-20 bg-[#FAF8F5] border-t border-[#E7E2D7]">
-        <div className="max-w-7xl mx-auto px-6">
-          
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-200 text-stone-800 text-xs font-bold uppercase tracking-wider">
-              Audience & Impact
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
-              Built for people who need practical solutions.
-            </h2>
-            <p className="text-stone-600 text-sm sm:text-base">
-              Whether you are managing tier-1 supplier relations or advising corporate boards on carbon exposure.
-            </p>
+      {/* Section: Sustainability training for teams */}
+      <section className="py-16 bg-[#FAF8F5] border-t border-[#E7E2D7]">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="bg-white border border-[#E5E0D8] rounded-3xl p-8 sm:p-12 shadow-xs flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="space-y-3 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-100 text-stone-800 text-xs font-bold uppercase tracking-wider">
+                <Building2 className="w-3.5 h-3.5" /> Corporate Training
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-stone-950 tracking-tight">
+                Sustainability training for teams
+              </h3>
+              <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
+                Training a whole department on ESG, Scope 3 and carbon market basics? Talk to an Education Advisor about enrolling your team in corporate sustainability courses that fit your supply chain.
+              </p>
+            </div>
+            <div className="flex-shrink-0">
+              <a 
+                href="mailto:admissions@hestiya.earth?subject=Corporate%20Sustainability%20Training%20Inquiry"
+                className="px-6 py-4 bg-stone-950 hover:bg-emerald-900 text-white font-bold rounded-xl text-sm transition-all inline-flex items-center gap-2 shadow-xs"
+              >
+                <Mail className="w-4 h-4" />
+                Talk to an Education Advisor
+              </a>
+            </div>
           </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            <div className="bg-white border border-[#E5E0D8] p-6 rounded-2xl space-y-3 hover:border-emerald-500 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
-                01
-              </div>
-              <h4 className="font-bold text-stone-900 text-base">Supply Chain & Sourcing</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Directors, buyers, and sourcing teams seeking to identify upstream compliance liabilities before customs or audits intervene.
-              </p>
-            </div>
-
-            <div className="bg-white border border-[#E5E0D8] p-6 rounded-2xl space-y-3 hover:border-emerald-500 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-                02
-              </div>
-              <h4 className="font-bold text-stone-900 text-base">Sustainability & ESG Leads</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Sustainability practitioners tasked with measuring Scope 3 footprints, drafting CSRD reports, and navigating carbon markets.
-              </p>
-            </div>
-
-            <div className="bg-white border border-[#E5E0D8] p-6 rounded-2xl space-y-3 hover:border-emerald-500 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
-                03
-              </div>
-              <h4 className="font-bold text-stone-900 text-base">Auditors & Legal Counsel</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                Lawyers, risk officers, and auditors examining supplier compliance under the German LkSG Act and EU Directives.
-              </p>
-            </div>
-
-            <div className="bg-white border border-[#E5E0D8] p-6 rounded-2xl space-y-3 hover:border-emerald-500 transition-colors">
-              <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold">
-                04
-              </div>
-              <h4 className="font-bold text-stone-900 text-base">Students & Career Changers</h4>
-              <p className="text-xs text-stone-600 leading-relaxed">
-                University students and professionals pivoting into high-growth ESG auditing and sustainable operations roles.
-              </p>
-            </div>
-
-          </div>
-
         </div>
       </section>
 
-      {/* 
-        Interactive FAQ Accordion 
-      */}
+      {/* Section: FAQs (All 8 questions from Google Doc) */}
       <section id="faq" className="py-20 bg-white border-t border-[#E7E2D7]">
         <div className="max-w-4xl mx-auto px-6">
           
           <div className="text-center space-y-3 mb-14">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-100 text-stone-800 text-xs font-bold uppercase tracking-wider">
-              Answers & Clarifications
+              FAQS
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-950 tracking-tight">
               Frequently asked questions
             </h2>
             <p className="text-stone-600 text-sm sm:text-base">
-              Everything you need to know about our certifications and format.
+              Clear answers regarding courses, assessments, compliance standards, and certification.
             </p>
           </div>
 
@@ -748,14 +781,17 @@ export default function Home() {
               return (
                 <div 
                   key={index} 
-                  className="border border-[#E5E0D8] rounded-2xl overflow-hidden transition-all bg-[#FAF8F5] hover:border-emerald-600/60 hover:shadow-sm"
+                  className="border border-[#E5E0D8] rounded-2xl overflow-hidden transition-all bg-[#FAF8F5] hover:border-emerald-600/60 hover:shadow-xs"
                 >
                   <button
                     type="button"
                     onClick={() => toggleFaq(index)}
+                    suppressHydrationWarning
                     className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 text-stone-800 hover:text-emerald-800 transition-colors cursor-pointer select-none"
                   >
-                    <span className="text-base sm:text-lg font-medium text-stone-900 leading-snug cursor-pointer">{faq.question}</span>
+                    <span className="text-base sm:text-lg font-medium text-stone-900 leading-snug cursor-pointer">
+                      {index + 1}. {faq.question}
+                    </span>
                     <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 text-stone-500 cursor-pointer ${isOpen ? 'rotate-180 text-emerald-700' : ''}`} />
                   </button>
                   {isOpen && (
@@ -771,9 +807,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 
-        Bottom Anchor Conversion Banner (Terra.do Dark Charcoal / Deep Forest Anchor) 
-      */}
+      {/* Bottom Anchor Conversion Banner */}
       <section className="bg-[#0B1E17] text-white py-20 relative overflow-hidden">
         {/* Glow Accents */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-600/15 rounded-full blur-[100px] pointer-events-none" />
@@ -783,29 +817,29 @@ export default function Home() {
           
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-emerald-300 text-xs sm:text-sm font-semibold">
             <Sparkles className="w-4 h-4 text-amber-400" />
-            <span>Ready to master sustainable supply chain compliance?</span>
+            <span>Self-paced · Retakes included · Verifiable certificate</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Build the audit-ready skills that global supply chains urgently need.
+            Sustainability Courses for ESG, Scope 3 & Carbon Markets Professionals
           </h2>
 
-          <p className="text-stone-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-light">
-            Enroll today to access self-paced modules, interactive case studies, and earn your cryptographically verifiable certification.
+          <p className="text-stone-300 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed font-light">
+            Hestiya University teaches the practical side of sustainable supply chains: mapping suppliers, calculating Scope 1, 2 and 3 emissions, and understanding carbon markets and I-RECs. Learn at your own pace, pass at 80%, and earn a certificate that employers and auditors can verify.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <Link 
-              href="/register" 
+              href="/courses" 
               className="w-full sm:w-auto px-8 py-4 bg-[#F59E0B] hover:bg-[#D97706] text-stone-950 font-bold rounded-xl text-base shadow-lg transition-all transform hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
-              Enroll & Register Now <ArrowRight className="w-4 h-4" />
+              Explore sustainability courses <ArrowRight className="w-4 h-4" />
             </Link>
             <Link 
-              href="/login" 
+              href="/register" 
               className="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold rounded-xl text-base transition-all inline-flex items-center justify-center cursor-pointer"
             >
-              Sign In to Student Portal
+              Enrol now
             </Link>
           </div>
 

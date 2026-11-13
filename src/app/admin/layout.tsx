@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   LayoutDashboard, 
   BookOpen, 
@@ -47,8 +47,22 @@ const navItems = [
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('hestiya_user');
+      localStorage.removeItem('hestiya_token');
+    }
+    router.push('/login');
+  };
 
   // Active check helper
   const isItemActive = (href: string, exact = false) => {
@@ -148,13 +162,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <ExternalLink className="mr-2.5 h-4 w-4" />
             View Public Site
           </Link>
-          <Link 
-            href="/login" 
-            className="flex items-center px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+          <button 
+            onClick={handleSignOut}
+            className="w-full flex items-center px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer text-left"
           >
             <LogOut className="mr-2.5 h-4 w-4" />
             Sign Out
-          </Link>
+          </button>
         </div>
       </aside>
 

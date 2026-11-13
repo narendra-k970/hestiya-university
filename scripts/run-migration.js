@@ -1,8 +1,8 @@
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function migrate() {
-  console.log('🔄 Running database migrations...');
+  console.log("🔄 Running database migrations...");
   try {
     // 1. Add company to User table
     await prisma.$executeRawUnsafe(`
@@ -28,7 +28,9 @@ async function migrate() {
       ALTER TABLE "Certificate" 
       ADD COLUMN IF NOT EXISTS "status" TEXT DEFAULT 'Valid';
     `);
-    console.log('✅ Added "userId", "fileUrl", "score", "status" columns to "Certificate" table.');
+    console.log(
+      '✅ Added "userId", "fileUrl", "score", "status" columns to "Certificate" table.',
+    );
 
     // 3. Make enrolmentId nullable if needed
     try {
@@ -38,7 +40,7 @@ async function migrate() {
       `);
       console.log('✅ Made "enrolmentId" nullable in "Certificate" table.');
     } catch (e) {
-      console.log('ℹ️ enrolmentId alter note:', e.message);
+      console.log("ℹ️ enrolmentId alter note:", e.message);
     }
 
     // 4. Create Contact table if not exists
@@ -56,9 +58,9 @@ async function migrate() {
     `);
     console.log('✅ Created "Contact" table.');
 
-    console.log('🎉 Database migrations completed successfully!');
+    console.log("🎉 Database migrations completed successfully!");
   } catch (err) {
-    console.error('❌ Migration error:', err);
+    console.error("❌ Migration error:", err);
     process.exit(1);
   } finally {
     await prisma.$disconnect();

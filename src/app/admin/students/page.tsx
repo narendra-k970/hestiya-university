@@ -32,6 +32,9 @@ interface StudentRecord {
   course?: string;
   progress?: number;
   status?: string;
+  referralCode?: string;
+  referralsCount?: number;
+  referredByName?: string | null;
   createdAt?: string;
   certificates?: { id: string; serial: string; courseTitle: string }[];
 }
@@ -295,8 +298,8 @@ export default function AdminStudentsPage() {
                         <div>
                           <div className="font-bold text-gray-900">{student.name}</div>
                           <div className="text-xs text-gray-500">{student.email}</div>
-                          {student.course && (
-                            <div className="mt-1">
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            {student.course && (
                               <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md ${
                                 student.course.includes('Carbon')
                                   ? 'bg-amber-50 text-amber-800 border border-amber-200'
@@ -304,6 +307,21 @@ export default function AdminStudentsPage() {
                               }`}>
                                 {student.course}
                               </span>
+                            )}
+                            {student.referralCode && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 border border-stone-200" title="Personal Referral Code">
+                                Ref: {student.referralCode}
+                              </span>
+                            )}
+                            {typeof student.referralsCount === 'number' && student.referralsCount > 0 && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">
+                                🤝 {student.referralsCount} Referred
+                              </span>
+                            )}
+                          </div>
+                          {student.referredByName && (
+                            <div className="text-[10px] text-stone-400 mt-1">
+                              Referred by: <span className="font-semibold text-stone-600">{student.referredByName}</span>
                             </div>
                           )}
                         </div>

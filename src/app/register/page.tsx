@@ -20,7 +20,10 @@ import {
   ShieldCheck, 
   Sparkles,
   ArrowRight,
-  ChevronDown
+  ChevronDown,
+  Gift,
+  Copy,
+  Check
 } from 'lucide-react';
 
 const availableCourses = [
@@ -47,8 +50,9 @@ const availableCourses = [
 function RegisterContent() {
   const searchParams = useSearchParams();
 
-  // Read course param from URL if present
+  // Read course & referral param from URL if present
   const initialCourseParam = searchParams.get('course') || '';
+  const initialRefParam = (searchParams.get('ref') || searchParams.get('referral') || '').trim();
   const defaultSlug = initialCourseParam.toLowerCase().includes('carbon')
     ? 'carbon-markets-irec-fundamentals'
     : 'esg-basics-supply-chains';
@@ -60,6 +64,7 @@ function RegisterContent() {
     phone: '',
     company: '',
     courseSlug: defaultSlug,
+    referralCode: initialRefParam.toUpperCase(),
     password: '',
     confirmPassword: '',
     terms: true,
@@ -70,11 +75,13 @@ function RegisterContent() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copiedReferral, setCopiedReferral] = useState(false);
   const [registeredSuccess, setRegisteredSuccess] = useState<{
     userName: string;
     email: string;
     courseTitle: string;
     courseSlug: string;
+    referralCode?: string;
   } | null>(null);
 
   // Sync if URL param changes
@@ -85,7 +92,10 @@ function RegisterContent() {
         : 'esg-basics-supply-chains';
       setFormData((prev) => ({ ...prev, courseSlug: match }));
     }
-  }, [initialCourseParam]);
+    if (initialRefParam) {
+      setFormData((prev) => ({ ...prev, referralCode: initialRefParam.toUpperCase() }));
+    }
+  }, [initialCourseParam, initialRefParam]);
 
   // Input change handler
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -147,6 +157,7 @@ function RegisterContent() {
           company: formData.company,
           courseSlug: formData.courseSlug,
           password: formData.password,
+          referralCode: formData.referralCode,
           role: 'LEARNER',
         }),
       });
@@ -169,6 +180,7 @@ function RegisterContent() {
         email: data.user?.email || formData.email,
         courseTitle: activeTrack?.title || 'ESG Basics for Fashion & Manufacturing Supply Chains',
         courseSlug: formData.courseSlug,
+        referralCode: data.referralCode || data.user?.referralCode,
       });
 
     } catch (err: unknown) {
@@ -255,6 +267,42 @@ function RegisterContent() {
                 Tip: You can now sign in directly at <Link href="/login" className="underline font-bold text-emerald-900">/login</Link> anytime using this email and password.
               </p>
             </div>
+
+            {/* Generated Referral Code & Link */}
+            {registeredSuccess.referralCode && (
+              <div className="p-4 bg-gradient-to-br from-emerald-50 via-teal-50/50 to-white rounded-2xl border border-emerald-200 text-left space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-xs uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+                    <Gift className="w-4 h-4 text-emerald-700" /> Your Personal Referral Code
+                  </p>
+                  <span className="text-[10px] font-black bg-emerald-600 text-white px-2 py-0.5 rounded-full uppercase">
+                    Active
+                  </span>
+                </div>
+                <div className="bg-white p-2.5 rounded-xl border border-emerald-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                  <span className="font-mono font-black text-sm tracking-widest text-emerald-950 px-2 text-center sm:text-left">
+                    {registeredSuccess.referralCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+                      const link = `${origin}/register?ref=${registeredSuccess.referralCode}`;
+                      navigator.clipboard.writeText(link);
+                      setCopiedReferral(true);
+                      setTimeout(() => setCopiedReferral(false), 2000);
+                    }}
+                    className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
+                  >
+                    {copiedReferral ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedReferral ? 'Link Copied!' : 'Copy Referral Link'}</span>
+                  </button>
+                </div>
+                <p className="text-[11px] text-emerald-800">
+                  Share this referral link with your peers or team members. When they enroll, your referral status will automatically update in your dashboard.
+                </p>
+              </div>
+            )}
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <Link
@@ -464,6 +512,37 @@ function RegisterContent() {
                     </button>
                   </div>
                 </div>
+              </div>
+
+              {/* Referral Code (Optional) */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="referralCode" className="block text-xs font-semibold text-stone-700">
+                    Referral Code (Optional)
+                  </label>
+                  {formData.referralCode && (
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
+                      10% Discount Applied
+                    </span>
+                  )}
+                </div>
+                <div className="relative">
+                  <Gift className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="referralCode"
+                    name="referralCode"
+                    type="text"
+                    value={formData.referralCode}
+                    onChange={(e) => {
+                      setFormData((prev) => ({ ...prev, referralCode: e.target.value.toUpperCase() }));
+                    }}
+                    placeholder="e.g. HEST-7K2M9P"
+                    className="appearance-none block w-full pl-9 pr-3 py-2.5 border border-stone-300 rounded-xl shadow-xs placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 text-sm font-mono uppercase font-bold text-stone-900 bg-white transition-all tracking-wider"
+                  />
+                </div>
+                <p className="text-[11px] text-emerald-700 font-medium mt-1">
+                  🎁 Referral Benefit: You get <strong>10% OFF</strong> on all course tracks, and your referrer earns a <strong>₹500 Reward Credit</strong>!
+                </p>
               </div>
 
               {/* Password Reminder Callout */}

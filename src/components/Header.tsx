@@ -47,6 +47,7 @@ export default function Header() {
             <button 
               type="button"
               onClick={() => setIsAdvisorModalOpen(true)}
+              suppressHydrationWarning
               className="whitespace-nowrap hover:text-emerald-700 transition-colors cursor-pointer inline-flex items-center gap-1.5"
             >
               <span>Talk to an Education Advisor</span>
@@ -74,6 +75,7 @@ export default function Header() {
           <button 
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            suppressHydrationWarning
             className="lg:hidden p-2 rounded-lg text-stone-800 hover:bg-stone-200/50 shrink-0 cursor-pointer"
             aria-label="Toggle Menu"
           >

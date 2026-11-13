@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '@/lib/prisma';
+import { generateReferralCode, ensureUserReferralCode, linkReferral } from '@/lib/referral';
 
 // ============================================================================
 // STUDENT COURSE ENROLLMENT API - POST /api/enroll
@@ -25,6 +26,8 @@ export async function POST(request: Request) {
       courseTitle = 'ESG Basics for Fashion & Manufacturing Supply Chains',
       password,
       learningGoal,
+      referralCode,
+      ref,
     } = body;
 
     // 1. Mandatory Input Validation
@@ -64,7 +67,12 @@ export async function POST(request: Request) {
 
     const jwtSecret = process.env.JWT_SECRET || 'hestiya_university_secret_fallback_key';
 
+    let userCode: string | null = null;
+
     if (user) {
+      // Ensure user has a referral code
+      userCode = user.referralCode || (await ensureUserReferralCode(user.id));
+
       // Update student profile with latest phone, company
       user = await prisma.user.update({
         where: { id: user.id },
@@ -75,7 +83,13 @@ export async function POST(request: Request) {
         },
       });
     } else {
-      // Create new student user
+      // Create new student user with unique referral code
+      userCode = generateReferralCode();
+      const existingCode = await prisma.user.findUnique({ where: { referralCode: userCode } });
+      if (existingCode) {
+        userCode = generateReferralCode();
+      }
+
       const rawPassword = password && password.length >= 6 ? password : 'Student@2026';
       const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
@@ -87,7 +101,18 @@ export async function POST(request: Request) {
           company: cleanCompany || null,
           password: hashedPassword,
           role: 'LEARNER',
+          referralCode: userCode,
         },
+      });
+    }
+
+    // Process Referral if provided
+    const referralInput = referralCode || ref;
+    let referralLinkInfo = null;
+    if (referralInput && user) {
+      referralLinkInfo = await linkReferral({
+        newUserId: user.id,
+        rawReferralCode: referralInput,
       });
     }
 
@@ -169,12 +194,15 @@ export async function POST(request: Request) {
       phone: user.phone,
       company: user.company,
       role: user.role,
+      referralCode: user.referralCode || userCode,
     };
 
     const response = NextResponse.json({
       success: true,
       message: `Congratulations! You have successfully enrolled in ${finalCourseTitle}.`,
       user: userPayload,
+      referralCode: user.referralCode || userCode,
+      referredBy: referralLinkInfo ? referralLinkInfo.referrer.name : null,
       course: {
         slug: finalCourseSlug,
         title: finalCourseTitle,

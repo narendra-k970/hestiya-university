@@ -9,18 +9,28 @@ datasource db {
 
 // 1. Users (Learners aur Admins)
 model User {
-  id        String      @id @default(uuid())
-  name      String
-  email     String      @unique
-  password  String
-  phone     String?
-  company   String?
-  role      String      @default("LEARNER") // LEARNER, ADMIN
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  id                      String        @id @default(uuid())
+  name                    String
+  email                   String        @unique
+  password                String
+  phone                   String?
+  company                 String?
+  role                    String        @default("LEARNER") // LEARNER, ADMIN
+  currentSessionId        String?
+  referralCode            String?       @unique
+  referredById            String?
+  rewardBalance           Float         @default(0)
+  referralDiscountPercent Float         @default(0)
+  referrer                User?         @relation("UserReferralHierarchy", fields: [referredById], references: [id])
+  referredStudents        User[]        @relation("UserReferralHierarchy")
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
   
-  enrolments   Enrolment[]
-  certificates Certificate[]
+  enrolments              Enrolment[]
+  certificates            Certificate[]
+  referralsGiven          Referral[]    @relation("ReferralsGiven")
+  referralReceived        Referral?     @relation("ReferralReceived")
+  orders                  Order[]
 }
 
 // 2. Course (Course ki details)
@@ -36,10 +46,12 @@ model Course {
   duration      String
   prerequisites String?
   status        String   @default("draft") // draft / published / retired
+  price         Float    @default(4999)
   
   modules       Module[]
   enrolments    Enrolment[]
   assessment    Assessment?
+  orders        Order[]
 }
 
 // 3. Module (Course ke andar Modules)
@@ -166,4 +178,35 @@ model Contact {
   course    String?
   message   String?
   createdAt DateTime @default(now())
+}
+
+// 10. Referrals
+model Referral {
+  id              String   @id @default(uuid())
+  referrerId      String
+  referrer        User     @relation("ReferralsGiven", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredUserId  String   @unique
+  referredUser    User     @relation("ReferralReceived", fields: [referredUserId], references: [id], onDelete: Cascade)
+  code            String   // The referral code that was used
+  status          String   @default("COMPLETED") // COMPLETED, PENDING
+  discountPercent Float    @default(10.0) // 10% discount for the new student
+  referrerReward  Float    @default(500.0) // ₹500 / 500 reward points for referrer
+  createdAt       DateTime @default(now())
+}
+
+// 11. Course Orders / Purchases
+model Order {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  courseId        String
+  course          Course   @relation(fields: [courseId], references: [id])
+  originalPrice   Float
+  discountAmount  Float    @default(0)
+  discountPercent Float    @default(0)
+  finalAmount     Float
+  referralCode    String?
+  paymentStatus   String   @default("PAID") // PAID, PENDING, FAILED
+  paymentMethod   String   @default("DIRECT") // DIRECT, RAZORPAY, STRIPE, CARD
+  createdAt       DateTime @default(now())
 }
