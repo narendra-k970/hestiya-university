@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Tag,
   Loader2,
-  Check,
   AlertCircle,
   Award,
   Wallet
@@ -26,74 +25,82 @@ interface CoursePurchaseModalProps {
   courseTitle: string;
 }
 
-export default function CoursePurchaseModal({
-  isOpen,
+interface StoredUser {
+  id?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+}
+
+interface SuccessOrderData {
+  success: boolean;
+  isNewAccount?: boolean;
+  user?: {
+    name?: string;
+    email?: string;
+  };
+  pricing: {
+    originalPrice: number;
+    discountAmount: number;
+    rewardUsed?: number;
+    finalAmount: number;
+  };
+}
+
+function getStoredUser(): StoredUser | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const stored = localStorage.getItem('hestiya_user');
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
+}
+
+function getStoredAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem('hestiya_token');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Inner modal content that mounts only when isOpen is true.
+ * All initial state (including user from localStorage) is initialized
+ * lazily without triggering cascading renders in useEffect.
+ */
+function CoursePurchaseModalContent({
   onClose,
   courseSlug,
   courseTitle,
-}: CoursePurchaseModalProps) {
+}: Omit<CoursePurchaseModalProps, 'isOpen'>) {
   const router = useRouter();
+
+  // Lazy state initializers: No synchronous setState in useEffect!
+  const [user, setUser] = useState<StoredUser | null>(getStoredUser);
+  const [guestName, setGuestName] = useState(() => user?.name || '');
+  const [guestEmail, setGuestEmail] = useState(() => user?.email || '');
+  const [guestPhone, setGuestPhone] = useState(() => user?.phone || '');
+
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [referralInput, setReferralInput] = useState('');
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [referrerName, setReferrerName] = useState<string | null>(null);
-  const [discountPercent, setDiscountPercent] = useState(0);
+  const [, setDiscountPercent] = useState(0);
   const [originalPrice, setOriginalPrice] = useState(4999);
   const [discountAmount, setDiscountAmount] = useState(0);
   const [finalAmount, setFinalAmount] = useState(4999);
   const [rewardBalance, setRewardBalance] = useState(0);
   const [useRewardBalance, setUseRewardBalance] = useState(false);
-  const [user, setUser] = useState<{ name?: string; email?: string } | null>(null);
-  const [guestName, setGuestName] = useState('');
-  const [guestEmail, setGuestEmail] = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [referralError, setReferralError] = useState<string | null>(null);
   const [needsLogin, setNeedsLogin] = useState(false);
-  const [successOrder, setSuccessOrder] = useState<any>(null);
+  const [successOrder, setSuccessOrder] = useState<SuccessOrderData | null>(null);
 
-  const getStoredAuthToken = () => {
-    try {
-      return typeof window !== 'undefined' ? localStorage.getItem('hestiya_token') : null;
-    } catch {
-      return null;
-    }
-  };
-
-  // Load user from localStorage and reset transient referral/error state on open
-  useEffect(() => {
-    if (!isOpen) return;
-    setError(null);
-    setReferralError(null);
-    setNeedsLogin(false);
-    setAppliedCode(null);
-    setReferrerName(null);
-    setReferralInput('');
-    setSuccessOrder(null);
-    try {
-      const stored = localStorage.getItem('hestiya_user');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setUser(parsed);
-        if (parsed.name) setGuestName(parsed.name);
-        if (parsed.email) setGuestEmail(parsed.email);
-        if (parsed.phone) setGuestPhone(parsed.phone);
-      } else {
-        setUser(null);
-      }
-    } catch {
-      setUser(null);
-    }
-  }, [isOpen]);
-
-  // Fetch base pricing whenever modal opens or course changes
-  useEffect(() => {
-    if (!isOpen) return;
-    fetchPricing();
-  }, [isOpen, courseSlug]);
-
-  const fetchPricing = async (codeToTest?: string) => {
+  const fetchPricing = useCallback(async (codeToTest?: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -135,7 +142,12 @@ export default function CoursePurchaseModal({
     } finally {
       setLoading(false);
     }
-  };
+  }, [courseSlug]);
+
+  // Asynchronous effect to fetch live pricing on mount - No synchronous setState in effect body!
+  useEffect(() => {
+    fetchPricing();
+  }, [fetchPricing]);
 
   const handleApplyReferral = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,8 +228,6 @@ export default function CoursePurchaseModal({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-stone-200 text-stone-900 relative my-auto max-h-[95vh] overflow-y-auto">
@@ -225,7 +235,7 @@ export default function CoursePurchaseModal({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute right-5 top-5 p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors"
+          className="absolute right-5 top-5 p-2 rounded-xl text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
           aria-label="Close Modal"
         >
           <X className="w-5 h-5" />
@@ -245,7 +255,7 @@ export default function CoursePurchaseModal({
                 Enrollment & Certification Unlocked
               </span>
               <h3 className="text-2xl font-extrabold text-stone-950 mt-1 font-serif">
-                You're Officially Enrolled!
+                You&apos;re Officially Enrolled!
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-sm mx-auto">
                 {courseTitle}
@@ -266,7 +276,7 @@ export default function CoursePurchaseModal({
                   <span className="font-mono">-₹{successOrder.pricing.discountAmount}</span>
                 </div>
               )}
-              {successOrder.pricing.rewardUsed > 0 && (
+              {(successOrder.pricing.rewardUsed ?? 0) > 0 && (
                 <div className="flex justify-between text-amber-700 font-bold">
                   <span>Wallet Reward Applied:</span>
                   <span className="font-mono">-₹{successOrder.pricing.rewardUsed}</span>
@@ -379,7 +389,7 @@ export default function CoursePurchaseModal({
             <div className="space-y-2">
               <label className="text-xs font-bold text-stone-700 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Gift className="w-4 h-4 text-emerald-700" /> Have a Friend's Referral Code?
+                  <Gift className="w-4 h-4 text-emerald-700" /> Have a Friend&apos;s Referral Code?
                 </span>
                 {discountAmount > 0 && (
                   <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
@@ -543,4 +553,14 @@ export default function CoursePurchaseModal({
       </div>
     </div>
   );
+}
+
+/**
+ * Public Root Component:
+ * Unmounts completely when closed. When opened, mounts fresh inner content
+ * with cleanly initialized state and zero cascading renders.
+ */
+export default function CoursePurchaseModal(props: CoursePurchaseModalProps) {
+  if (!props.isOpen) return null;
+  return <CoursePurchaseModalContent {...props} />;
 }

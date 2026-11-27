@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { X, CheckCircle2, Loader2, Sparkles, ShieldCheck, Mail, Phone, Building2, User, BookOpen } from 'lucide-react';
 
 interface AdvisorModalProps {
@@ -18,33 +18,31 @@ export default function AdvisorModal({
   title = 'Talk to an Education Advisor',
   subtitle = 'Connect with our faculty to discuss course curriculum, enterprise training, or certificate pathways.'
 }: AdvisorModalProps) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    company: '',
-    course: defaultCourse,
-    message: '',
-  });
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [company, setCompany] = useState('');
+  const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
+  const [message, setMessage] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Update default course if passed
-  useEffect(() => {
-    if (defaultCourse) {
-      setFormData((prev) => ({ ...prev, course: defaultCourse }));
-    }
-  }, [defaultCourse]);
+  // Derived current course without triggering cascading renders in useEffect
+  const currentCourse = selectedCourse ?? defaultCourse;
 
-  // Reset when opening
-  useEffect(() => {
-    if (isOpen) {
-      setError(null);
-      setSuccess(false);
-    }
-  }, [isOpen]);
+  const handleClose = () => {
+    setError(null);
+    setSuccess(false);
+    setName('');
+    setEmail('');
+    setPhone('');
+    setCompany('');
+    setMessage('');
+    setSelectedCourse(null);
+    onClose();
+  };
 
   if (!isOpen) return null;
 
@@ -52,7 +50,7 @@ export default function AdvisorModal({
     e.preventDefault();
     setError(null);
 
-    if (!formData.name.trim() || !formData.email.trim()) {
+    if (!name.trim() || !email.trim()) {
       setError('Please provide your name and email address.');
       return;
     }
@@ -63,7 +61,14 @@ export default function AdvisorModal({
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          company: company.trim(),
+          course: currentCourse,
+          message: message.trim(),
+        }),
       });
 
       const data = await res.json();
@@ -74,16 +79,7 @@ export default function AdvisorModal({
 
       setSuccess(true);
       setTimeout(() => {
-        onClose();
-        setSuccess(false);
-        setFormData({
-          name: '',
-          email: '',
-          phone: '',
-          company: '',
-          course: defaultCourse,
-          message: '',
-        });
+        handleClose();
       }, 2500);
 
     } catch (err: unknown) {
@@ -115,7 +111,7 @@ export default function AdvisorModal({
           </div>
           <button 
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="text-stone-400 hover:text-stone-700 p-1.5 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer shrink-0 ml-2"
             aria-label="Close modal"
           >
@@ -159,8 +155,8 @@ export default function AdvisorModal({
                   <input
                     type="text"
                     required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Rachel Adams"
                     className="w-full pl-9 pr-3 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 font-medium"
                   />
@@ -176,8 +172,8 @@ export default function AdvisorModal({
                   <input
                     type="email"
                     required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="rachel@company.com"
                     className="w-full pl-9 pr-3 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 font-medium"
                   />
@@ -195,8 +191,8 @@ export default function AdvisorModal({
                   <Phone className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
                     className="w-full pl-9 pr-3 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 font-medium"
                   />
@@ -211,8 +207,8 @@ export default function AdvisorModal({
                   <Building2 className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
-                    value={formData.company}
-                    onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
                     placeholder="e.g. Arvind Mills / Self"
                     className="w-full pl-9 pr-3 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 font-medium"
                   />
@@ -228,8 +224,8 @@ export default function AdvisorModal({
               <div className="relative">
                 <BookOpen className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
-                  value={formData.course}
-                  onChange={(e) => setFormData({ ...formData, course: e.target.value })}
+                  value={currentCourse}
+                  onChange={(e) => setSelectedCourse(e.target.value)}
                   className="w-full pl-9 pr-4 py-2.5 border border-stone-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 font-medium cursor-pointer"
                 >
                   <option value="ESG Basics for Fashion & Manufacturing Supply Chains">
@@ -255,8 +251,8 @@ export default function AdvisorModal({
               </label>
               <textarea
                 rows={3}
-                value={formData.message}
-                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
                 placeholder="Ask about curriculum depth, team onboarding, or exam structure..."
                 className="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-700 font-medium"
               />
@@ -272,7 +268,7 @@ export default function AdvisorModal({
             <div className="pt-2 flex items-center justify-end gap-3 border-t border-stone-100">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 className="px-4 py-2.5 text-xs font-bold text-stone-700 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer"
               >
                 Cancel

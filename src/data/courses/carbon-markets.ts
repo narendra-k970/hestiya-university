@@ -1,10 +1,4 @@
-// ============================================================================
-// HESTIYA UNIVERSITY — COURSE 2 MASTER CONTENT
-// Carbon Markets & I-RECs Fundamentals
-// Reviewed and corrected — Hestiya-owned master copy
-// ============================================================================
-
-import { CourseMaster, CourseModule, CourseLesson, AssessmentQuestion } from './esg-basics';
+import { CourseMaster } from './esg-basics';
 
 export const CARBON_COURSE_DATA: CourseMaster = {
   slug: 'carbon-markets-irec-fundamentals',

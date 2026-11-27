@@ -45,6 +45,7 @@ interface UserProfile {
 export default function DashboardHome() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [activeCourse, setActiveCourse] = useState<any | null>(null);
   const [loadingCerts, setLoadingCerts] = useState(true);
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [referralCount, setReferralCount] = useState<number>(0);
@@ -61,16 +62,34 @@ export default function DashboardHome() {
         setUser(parsed);
         fetchUserCertificates(parsed.email, parsed.id);
         fetchReferral(parsed.email, parsed.id);
+        fetchEnrolledCourses(parsed.email, parsed.id);
       } else {
         fetchUserCertificates();
         fetchReferral();
+        fetchEnrolledCourses();
       }
     } catch (e) {
       console.error(e);
       fetchUserCertificates();
       fetchReferral();
+      fetchEnrolledCourses();
     }
   }, []);
+
+  const fetchEnrolledCourses = async (email?: string, userId?: string) => {
+    try {
+      const queryParams = new URLSearchParams();
+      if (email) queryParams.set('email', email);
+      if (userId) queryParams.set('userId', userId);
+      const res = await fetch(`/api/student/courses?${queryParams.toString()}`);
+      const data = await res.json();
+      if (data.success && Array.isArray(data.courses) && data.courses.length > 0) {
+        setActiveCourse(data.courses[0]);
+      }
+    } catch (err) {
+      console.error('Failed to load enrolled course:', err);
+    }
+  };
 
   const fetchReferral = async (email?: string, userId?: string) => {
     try {
@@ -146,56 +165,91 @@ export default function DashboardHome() {
           <div className="space-y-4">
             <h3 className="text-2xl font-bold text-gray-900 tracking-tight">Continue Learning</h3>
             
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
-              <div className="flex flex-col sm:flex-row gap-8">
-                
-                {/* Course Thumbnail */}
-                <div className="w-full sm:w-56 h-40 rounded-2xl overflow-hidden relative shadow-inner shrink-0">
-                  <div 
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=400&auto=format&fit=crop')" }}
-                  />
-                </div>
-                
-                {/* Course Info */}
-                <div className="flex-1 flex flex-col justify-center">
-                  <div>
-                    <div className="inline-block px-3 py-1 bg-amber-100 text-amber-700 font-bold text-xs uppercase tracking-wider rounded-lg mb-3">
-                      In Progress
+            {(() => {
+              const courseTitle = activeCourse?.title || 'ESG Basics for Fashion & Manufacturing Supply Chains';
+              const courseSlug = activeCourse?.slug || 'esg-basics-supply-chains';
+              const isCarbon = courseSlug.includes('carbon');
+              const totalLessons = activeCourse?.totalLessons || (isCarbon ? 25 : 22);
+              const completedCount = activeCourse?.completedLessons ?? 0;
+              const progressPct = activeCourse?.progressPercent ?? Math.min(100, Math.round((completedCount / totalLessons) * 100));
+              const nextLessonId = activeCourse?.nextLessonId || 1;
+              const hasPassed = Boolean(activeCourse?.hasPassed || activeCourse?.certificate);
+
+              return (
+                <div className="bg-white rounded-[2rem] border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-6 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all">
+                  <div className="flex flex-col sm:flex-row gap-8">
+                    
+                    {/* Course Thumbnail */}
+                    <div className="w-full sm:w-56 h-40 rounded-2xl overflow-hidden relative shadow-inner shrink-0">
+                      <div 
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{ backgroundImage: isCarbon 
+                          ? "url('https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?q=80&w=400&auto=format&fit=crop')"
+                          : "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=400&auto=format&fit=crop')" }}
+                      />
                     </div>
-                    <h4 className="text-xl font-bold text-gray-900 leading-tight">
-                      ESG Basics for Fashion & Manufacturing
-                    </h4>
-                  </div>
-                  
-                  {/* Progress Bar */}
-                  <div className="mt-6 space-y-2">
-                    <div className="flex justify-between text-sm text-gray-600 mb-1 font-medium">
-                      <span>Module 3: Carbon Credits</span>
-                      <span className="font-bold text-primary">45%</span>
-                    </div>
-                    <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden shadow-inner">
-                      <div className="bg-primary h-3 rounded-full relative" style={{ width: '45%' }}>
-                        <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-b from-white/20 to-transparent" />
+                    
+                    {/* Course Info */}
+                    <div className="flex-1 flex flex-col justify-center">
+                      <div>
+                        <div className={`inline-block px-3 py-1 font-bold text-xs uppercase tracking-wider rounded-lg mb-3 ${
+                          hasPassed
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-700'
+                        }`}>
+                          {hasPassed ? 'Completed & Certified' : 'In Progress'}
+                        </div>
+                        <h4 className="text-xl font-bold text-gray-900 leading-tight">
+                          {courseTitle}
+                        </h4>
+                      </div>
+                      
+                      {/* Progress Bar */}
+                      <div className="mt-6 space-y-2">
+                        <div className="flex justify-between text-sm text-gray-600 mb-1 font-medium">
+                          <span>
+                            {hasPassed
+                              ? `All ${totalLessons} Lessons Mastered`
+                              : `Lesson ${completedCount} of ${totalLessons} Completed`}
+                          </span>
+                          <span className="font-bold text-primary">{progressPct}%</span>
+                        </div>
+                        <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden shadow-inner">
+                          <div 
+                            className="bg-primary h-3 rounded-full relative transition-all duration-500" 
+                            style={{ width: `${progressPct}%` }}
+                          >
+                            <div className="absolute top-0 left-0 right-0 bottom-0 bg-gradient-to-b from-white/20 to-transparent" />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
+                  
+                  {/* Card Footer */}
+                  <div className="mt-6 pt-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <span className="text-sm text-gray-500 flex items-center gap-2 font-medium">
+                      <Clock className="w-4 h-4" /> {totalLessons} Comprehensive Lessons ({completedCount} Completed)
+                    </span>
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                      <Link
+                        href="/dashboard/courses"
+                        className="w-full sm:w-auto px-4 py-3 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-xs sm:text-sm hover:bg-gray-50 transition-colors flex items-center justify-center gap-1.5"
+                      >
+                        View Purchase Details
+                      </Link>
+                      <Link
+                        href={`/courses/${courseSlug}/lesson/${nextLessonId}`}
+                        className="w-full sm:w-auto px-6 py-3 bg-gray-900 text-white rounded-xl font-bold text-xs sm:text-sm hover:bg-black transition-colors flex items-center justify-center gap-2 shadow-lg shadow-gray-900/20"
+                      >
+                        <PlayCircle className="w-4 h-4" />
+                        <span>{completedCount > 0 ? `Resume Lesson ${nextLessonId}` : 'Start Lesson 1'}</span>
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              
-              {/* Card Footer */}
-              <div className="mt-6 pt-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <span className="text-sm text-gray-500 flex items-center gap-2 font-medium">
-                  <Clock className="w-4 h-4" /> Last active 2 days ago
-                </span>
-                <Link
-                  href="/courses/esg-basics-supply-chains"
-                  className="w-full sm:w-auto px-6 py-3 bg-gray-900 text-white rounded-xl font-bold text-sm hover:bg-black transition-colors flex items-center justify-center gap-2 shadow-lg shadow-gray-900/20"
-                >
-                  <PlayCircle className="w-5 h-5" /> Resume Course
-                </Link>
-              </div>
-            </div>
+              );
+            })()}
           </div>
 
           {/* DEDICATED STUDENT CERTIFICATES SECTION */}
@@ -231,10 +285,10 @@ export default function DashboardHome() {
                   </p>
                 </div>
                 <Link
-                  href="/courses"
+                  href="/dashboard/courses"
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline pt-1"
                 >
-                  View Course Catalog <ArrowRight className="w-3.5 h-3.5" />
+                  View My Purchased Courses <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             ) : (
@@ -326,12 +380,12 @@ export default function DashboardHome() {
 
           {/* Explore More Placeholder */}
           <Link 
-            href="/courses" 
+            href="/dashboard/courses" 
             className="block bg-primary/5 border border-primary/20 rounded-[2rem] p-8 text-center hover:bg-primary/10 transition-colors border-dashed"
           >
             <BookOpen className="w-8 h-8 text-primary mx-auto mb-3" />
-            <h4 className="text-lg font-bold text-gray-900 mb-1">Looking for more?</h4>
-            <p className="text-gray-600 text-sm">Explore our course catalogue to start a new certification.</p>
+            <h4 className="text-lg font-bold text-gray-900 mb-1">My Purchased Courses</h4>
+            <p className="text-gray-600 text-sm">Review your active course enrolments and purchase details.</p>
           </Link>
           
         </div>
@@ -341,22 +395,28 @@ export default function DashboardHome() {
           <h3 className="text-2xl font-bold text-gray-900 tracking-tight">Your Stats</h3>
           
           {/* Stats Grid */}
-          <div className="grid grid-cols-3 gap-3 sm:gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm text-center">
-              <div className="text-3xl font-black text-gray-900 mb-1">1</div>
-              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wide">In Progress</div>
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm text-center min-w-0 flex flex-col items-center justify-center">
+              <div className="text-2xl sm:text-3xl font-black text-gray-900 mb-1">1</div>
+              <div className="text-[9px] sm:text-[10px] text-gray-500 font-bold uppercase tracking-normal sm:tracking-wide leading-tight">
+                In Progress
+              </div>
             </div>
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm text-center">
-              <div className="text-3xl font-black text-primary mb-1">
+            <div className="bg-white p-3 sm:p-4 rounded-2xl border border-gray-100 shadow-sm text-center min-w-0 flex flex-col items-center justify-center">
+              <div className="text-2xl sm:text-3xl font-black text-primary mb-1">
                 {certificates.length}
               </div>
-              <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wide">Certificates</div>
+              <div className="text-[9px] sm:text-[10px] text-gray-500 font-bold uppercase tracking-normal sm:tracking-wide leading-tight">
+                Certificates
+              </div>
             </div>
-            <div className="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-100 shadow-sm text-center">
-              <div className="text-3xl font-black text-emerald-950 mb-1">
+            <div className="bg-emerald-50/70 p-3 sm:p-4 rounded-2xl border border-emerald-100 shadow-sm text-center min-w-0 flex flex-col items-center justify-center">
+              <div className="text-2xl sm:text-3xl font-black text-emerald-950 mb-1 truncate max-w-full">
                 ₹{rewardBalance}
               </div>
-              <div className="text-[10px] text-emerald-800 font-bold uppercase tracking-wide">Reward Wallet</div>
+              <div className="text-[9px] sm:text-[10px] text-emerald-800 font-bold uppercase tracking-normal sm:tracking-wide leading-tight">
+                Reward Wallet
+              </div>
             </div>
           </div>
 

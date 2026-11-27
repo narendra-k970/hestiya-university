@@ -3,20 +3,27 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Download, ExternalLink, Printer } from 'lucide-react';
+import CertificateSocialShare from './CertificateSocialShare';
 
 interface CertificatePrintActionsProps {
   serial: string;
   learnerName: string;
+  courseTitle?: string;
+  score?: string | null;
+  issuedAt?: string | Date;
   fileUrl?: string | null;
   autoPrint?: boolean;
 }
 
 /**
- * Renders print/save-PDF and optional uploaded PDF download controls on the certificate verification page.
+ * Renders print/save-PDF, social share, and LinkedIn 1-click actions on the certificate verification page.
  */
 export default function CertificatePrintActions({
   serial,
   learnerName,
+  courseTitle = 'Hestiya Certified Course',
+  score,
+  issuedAt,
   fileUrl,
   autoPrint = false,
 }: CertificatePrintActionsProps) {
@@ -73,8 +80,13 @@ export default function CertificatePrintActions({
       <style>{`
         @media print {
           @page {
-            size: landscape;
-            margin: 10mm;
+            size: A4 landscape;
+            margin: 6mm;
+          }
+          html, body {
+            background-color: #ffffff !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
         }
       `}</style>
@@ -113,6 +125,18 @@ export default function CertificatePrintActions({
           <span>View Course Details</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
+      </div>
+
+      {/* LinkedIn 1-Click Credential & Social Sharing */}
+      <div className="pt-4 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-center gap-3 print:hidden">
+        <span className="text-xs font-bold text-stone-700">Add to Profile & Social Share:</span>
+        <CertificateSocialShare
+          serial={serial}
+          courseTitle={courseTitle}
+          learnerName={learnerName}
+          score={score}
+          issuedAt={issuedAt}
+        />
       </div>
     </>
   );

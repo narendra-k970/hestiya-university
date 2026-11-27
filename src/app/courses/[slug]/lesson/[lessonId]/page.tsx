@@ -27,6 +27,7 @@ import Footer from '@/components/Footer';
 import { ESG_COURSE_DATA, CourseLesson } from '@/data/courses/esg-basics';
 import { CARBON_COURSE_DATA } from '@/data/courses/carbon-markets';
 import { getLessonQuiz, LessonQuizQuestion } from '@/data/courses/lesson-quizzes';
+import LessonNotesAndBookmarks from '@/components/LessonNotesAndBookmarks';
 
 export default function LessonDetailPage() {
   const routerParams = useParams();
@@ -56,8 +57,77 @@ export default function LessonDetailPage() {
   const [quizAnswers, setQuizAnswers] = useState<{ [qId: number]: number }>({});
   const [completedLessons, setCompletedLessons] = useState<number[]>([]);
   const [quizCompleted, setQuizCompleted] = useState<boolean>(false);
+  const [isSavingProgress, setIsSavingProgress] = useState<boolean>(false);
 
-  // Load quiz questions for current lesson
+  // Background server sync helper
+  const syncProgressToServer = async (lessonId: number, score?: number, passed: boolean = true) => {
+    try {
+      let email = '';
+      let userId = '';
+      try {
+        const stored = localStorage.getItem('hestiya_user');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          email = parsed.email || '';
+          userId = parsed.id || '';
+        }
+      } catch {}
+
+      await fetch('/api/student/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          courseSlug: rawSlug,
+          lessonId,
+          passedQuiz: passed,
+          quizScore: score,
+          email,
+          userId,
+        }),
+      });
+    } catch (err) {
+      console.warn('Background progress sync notice:', err);
+    }
+  };
+
+  // 1. Load initial progress from server & localStorage
+  useEffect(() => {
+    const fetchInitialProgress = async () => {
+      try {
+        let email = '';
+        let userId = '';
+        try {
+          const stored = localStorage.getItem('hestiya_user');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            email = parsed.email || '';
+            userId = parsed.id || '';
+          }
+        } catch {}
+
+        const q = new URLSearchParams();
+        q.set('courseSlug', rawSlug);
+        if (email) q.set('email', email);
+        if (userId) q.set('userId', userId);
+
+        const res = await fetch(`/api/student/progress?${q.toString()}`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.completedLessons)) {
+          const overallKey = `hestiya_completed_lessons_${rawSlug}`;
+          const localList: number[] = JSON.parse(localStorage.getItem(overallKey) || '[]');
+          const merged = Array.from(new Set([...localList, ...data.completedLessons])).sort((a, b) => a - b);
+          setCompletedLessons(merged);
+          localStorage.setItem(overallKey, JSON.stringify(merged));
+        }
+      } catch (err) {
+        console.warn('Initial progress sync error:', err);
+      }
+    };
+
+    fetchInitialProgress();
+  }, [rawSlug]);
+
+  // 2. Load quiz questions for current lesson
   useEffect(() => {
     const questions = getLessonQuiz(rawSlug, currentLesson.id, {
       title: currentLesson.title,
@@ -90,6 +160,25 @@ export default function LessonDetailPage() {
     }
   }, [rawSlug, currentLesson.id, currentLesson.title, currentLesson.moduleTitle, currentLesson.takeaways]);
 
+  // Handle Manual "Mark as Completed"
+  const handleMarkLessonComplete = async () => {
+    setIsSavingProgress(true);
+    try {
+      const overallKey = `hestiya_completed_lessons_${rawSlug}`;
+      const currentList: number[] = JSON.parse(localStorage.getItem(overallKey) || '[]');
+      if (!currentList.includes(currentLesson.id)) {
+        const updated = [...currentList, currentLesson.id].sort((a, b) => a - b);
+        localStorage.setItem(overallKey, JSON.stringify(updated));
+        setCompletedLessons(updated);
+      }
+      await syncProgressToServer(currentLesson.id, undefined, true);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsSavingProgress(false);
+    }
+  };
+
   // Handle Option Click
   const handleSelectOption = (questionId: number, optionIndex: number) => {
     const newAnswers = { ...quizAnswers, [questionId]: optionIndex };
@@ -108,7 +197,7 @@ export default function LessonDetailPage() {
       const passed = score >= Math.ceil(quizQuestions.length * 0.6); // 60% passing mark
       if (passed) {
         setQuizCompleted(true);
-        // Persist lesson quiz completion
+        // Persist lesson quiz completion locally and on server
         try {
           const storageKey = `hestiya_quiz_${rawSlug}_lesson_${currentLesson.id}`;
           localStorage.setItem(storageKey, JSON.stringify({ completed: true, score, answers: newAnswers }));
@@ -116,13 +205,16 @@ export default function LessonDetailPage() {
           const overallKey = `hestiya_completed_lessons_${rawSlug}`;
           const currentList: number[] = JSON.parse(localStorage.getItem(overallKey) || '[]');
           if (!currentList.includes(currentLesson.id)) {
-            const updated = [...currentList, currentLesson.id];
+            const updated = [...currentList, currentLesson.id].sort((a, b) => a - b);
             localStorage.setItem(overallKey, JSON.stringify(updated));
             setCompletedLessons(updated);
           }
         } catch {
           // Ignore
         }
+
+        // Sync with backend API
+        syncProgressToServer(currentLesson.id, score, true);
       }
     }
   };
@@ -262,6 +354,20 @@ export default function LessonDetailPage() {
             </span>
           </div>
 
+          {/* Post-Exam In-Lesson Smart Notes, Bookmarking & Diagnostic Advisory Engine */}
+          <div className="pt-2">
+            <LessonNotesAndBookmarks
+              courseSlug={rawSlug}
+              lessonId={currentLesson.id}
+              lessonRef={currentLesson.ref}
+              lessonTitle={currentLesson.title}
+              moduleOrder={currentLesson.moduleOrder}
+              moduleTitle={currentLesson.moduleTitle}
+              takeaways={currentLesson.takeaways}
+              allLessons={allLessons}
+            />
+          </div>
+
           {/* One-Line Hook Card */}
           <div className="p-4 sm:p-5 bg-[#111827] rounded-2xl text-white mt-4 shadow-sm border border-stone-800">
             <div className="flex items-start gap-3">
@@ -368,10 +474,36 @@ export default function LessonDetailPage() {
 
           {/* Key Takeaways Card */}
           <div className="bg-[#FAF8F5] p-6 sm:p-8 rounded-3xl border border-[#E7E2D7] space-y-4 mt-8">
-            <h3 className="text-lg font-bold text-stone-900 font-serif flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-700" />
-              Lesson {currentLesson.ref} Core Takeaways
-            </h3>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 className="text-lg font-bold text-stone-900 font-serif flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+                Lesson {currentLesson.ref} Core Takeaways
+              </h3>
+
+              <button
+                type="button"
+                onClick={handleMarkLessonComplete}
+                disabled={isLessonCompleted || isSavingProgress}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer ${
+                  isLessonCompleted
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    : 'bg-emerald-800 hover:bg-emerald-900 text-white shadow-xs'
+                }`}
+              >
+                {isLessonCompleted ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                    <span>Lesson Completed</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>{isSavingProgress ? 'Saving...' : 'Mark Lesson Complete'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+
             <ul className="space-y-2.5">
               {currentLesson.takeaways.map((takeaway, tIdx) => (
                 <li key={tIdx} className="flex items-start gap-3 text-sm sm:text-base text-stone-700">
@@ -529,7 +661,28 @@ export default function LessonDetailPage() {
                   ? `Lesson ${currentLesson.ref} has been verified and recorded as completed in your portal. You are clear to advance to the next unit.` 
                   : `You answered ${correctCount} correctly. We recommend reviewing the rationales above and retaking the checkpoint to ensure exam readiness.`}
               </p>
-              {correctCount < 3 && (
+              {correctCount >= 3 ? (
+                <div className="pt-2">
+                  {nextLesson ? (
+                    <Link
+                      href={`/courses/${rawSlug}/lesson/${nextLesson.id}`}
+                      className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition-all shadow-md inline-flex items-center gap-1.5"
+                    >
+                      <span>Advance to Lesson {nextLesson.ref} — {nextLesson.title}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  ) : (
+                    <Link
+                      href={`/courses/${rawSlug}/exam`}
+                      className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-stone-950 rounded-xl text-xs font-black transition-all shadow-md inline-flex items-center gap-2"
+                    >
+                      <Award className="w-4 h-4 text-stone-950" />
+                      <span>Curriculum Complete ({totalLessons}/{totalLessons}) • Take Final 100-MCQ Exam</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                </div>
+              ) : (
                 <button
                   type="button"
                   onClick={handleResetQuiz}

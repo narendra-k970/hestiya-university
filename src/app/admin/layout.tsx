@@ -10,11 +10,11 @@ import {
   Users, 
   Award, 
   FileCheck, 
-  ExternalLink, 
   LogOut, 
   Bell, 
   Menu, 
-  X 
+  X,
+  BarChart3
 } from 'lucide-react';
 
 const navItems = [
@@ -23,6 +23,11 @@ const navItems = [
     href: '/admin', 
     icon: LayoutDashboard,
     exact: true 
+  },
+  { 
+    name: 'Exam Analytics', 
+    href: '/admin/analytics', 
+    icon: BarChart3 
   },
   { 
     name: 'Manage Courses', 
@@ -75,7 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   // Current page title derived from active route
   const currentItem = navItems.find((item) => isItemActive(item.href, item.exact));
-  const currentTitle = currentItem?.name || 'Admin Console';
+  const currentTitle = currentItem?.name || 'Admin Dashboard';
 
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans selection:bg-primary selection:text-white">
@@ -103,7 +108,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Image src="/images/logo.png" alt="Hestiya Logo" width={32} height={32} className="w-8 h-8 object-contain" priority />
             <div className="flex flex-col">
               <span className="leading-none font-extrabold text-white">Hestiya</span>
-              <span className="text-[10px] uppercase tracking-widest text-emerald-400 font-bold">Admin Console</span>
+              <span className="text-[10px] uppercase tracking-widest text-emerald-400 font-bold">Admin Dashboard</span>
             </div>
           </Link>
           <div className="flex items-center gap-2">
@@ -152,16 +157,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </nav>
         </div>
         
-        {/* Quick Link & Sign Out */}
+        {/* Sign Out */}
         <div className="p-4 border-t border-slate-800 space-y-1 text-xs">
-          <Link 
-            href="/" 
-            target="_blank"
-            className="flex items-center px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800/60 rounded-lg transition-colors cursor-pointer"
-          >
-            <ExternalLink className="mr-2.5 h-4 w-4" />
-            View Public Site
-          </Link>
           <button 
             onClick={handleSignOut}
             className="w-full flex items-center px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer text-left"
@@ -191,9 +188,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {currentTitle}
               </h1>
             </div>
-            <span className="hidden md:inline-block text-[11px] px-2.5 py-0.5 bg-emerald-50 text-emerald-800 font-bold border border-emerald-200 rounded-full shrink-0">
-              Active Console
-            </span>
           </div>
           
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">

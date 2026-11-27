@@ -27,11 +27,18 @@ import {
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
+import CoursePurchaseModal from '@/components/CoursePurchaseModal';
+import AdvisorModal from '@/components/AdvisorModal';
 
 export default function Home() {
   const router = useRouter();
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [verifySerialInput, setVerifySerialInput] = useState('');
+  const [isAdvisorModalOpen, setIsAdvisorModalOpen] = useState(false);
+  const [selectedPurchaseCourse, setSelectedPurchaseCourse] = useState<{
+    slug: string;
+    title: string;
+  } | null>(null);
 
   const toggleFaq = (index: number) => {
     setActiveFaq(activeFaq === index ? null : index);
@@ -47,7 +54,7 @@ export default function Home() {
     }
   };
 
-  // Course data preserved as instructed
+  // Course data enriched with dynamic assessment & pricing details
   const courses = [
     {
       id: 1,
@@ -58,7 +65,12 @@ export default function Home() {
       duration: "4.5 to 6 hours",
       modules: 7,
       lessons: 22,
-      level: "All Levels",
+      level: "Foundational to Practitioner",
+      price: "₹4,999",
+      examFormat: "100 Dynamic MCQs",
+      passCutoff: "80% Standard",
+      retakes: "3 Retakes Included",
+      poolSize: "500 Question Bank",
       image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?q=80&w=1200&auto=format&fit=crop",
       highlights: [
         "Map Tier 1 to Tier 4 suppliers and find where the footprint hides",
@@ -76,7 +88,12 @@ export default function Home() {
       duration: "4.5 to 6 hours",
       modules: 7,
       lessons: 25,
-      level: "Intermediate",
+      level: "Intermediate Specialist",
+      price: "₹4,999",
+      examFormat: "100 Dynamic MCQs",
+      passCutoff: "80% Standard",
+      retakes: "3 Retakes Included",
+      poolSize: "500 Question Bank",
       image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=1200&auto=format&fit=crop",
       highlights: [
         "Compare voluntary and compliance carbon markets, including the EU ETS",
@@ -96,7 +113,7 @@ export default function Home() {
     { name: "ILO Conventions", desc: "Fundamental Labour Rights" }
   ];
 
-  // Exactly 8 FAQs from Google Doc
+  // Exactly 8 FAQs updated with assessment and re-attempt rules
   const faqs = [
     {
       question: "What are the best sustainability courses for supply chain professionals?",
@@ -120,15 +137,15 @@ export default function Home() {
     },
     {
       question: "How are Hestiya’s assessments conducted, and what is the pass mark?",
-      answer: "Courses are self-paced with checkpoint quizzes after each module. The pass mark is 80%, and retakes are included. Once you pass, your certificate is issued with a unique serial number."
+      answer: "Courses are self-paced with checkpoint quizzes after each module and an automated 100-question final examination. The passing cutoff is 80% (80 out of 100 correct answers), with zero negative marking. Each exam session dynamically draws 100 questions from a 500-question pool with randomized sequence and shuffled options. If you score below 80%, up to 3 re-attempts are included with fresh randomized question sets. Once you pass, your official certificate is issued instantly with a unique serial number and public verification link."
     },
     {
-      question: "How can employers verify a Hestiya University certificate?",
-      answer: "Every certificate has a unique serial number, such as HEST-2026-X89K2. Employers and auditors can enter it on Hestiya’s public verification page to confirm the holder, course and status."
+      question: "What happens if a student fails the examination, and how many re-attempts are allowed?",
+      answer: "If you score below 80%, your scorecard highlights specific topic areas for review. You can review the course lessons and retake the examination up to 3 times at no additional cost. Every retake generates a completely new randomized 100-question paper from our 500-question pool."
     },
     {
-      question: "Who are Hestiya’s sustainability courses for, and how long do they take?",
-      answer: "They suit supply chain and sourcing teams, ESG leads, auditors, legal counsel, students and career changers. Each course is self-paced and takes 4.5 to 6 hours, with no live schedule."
+      question: "How can employers and auditors verify a Hestiya University certificate?",
+      answer: "Every certificate carries a tamper-proof cryptographic serial number (such as HEST-2026-X89K2) and a direct QR code verification link. Employers and auditors can look up the serial on Hestiya’s public registry to confirm the candidate's name, course, score, and issue status in real time."
     }
   ];
 
@@ -299,7 +316,8 @@ export default function Home() {
       </div>
 
       {/* Narrative Section: Online sustainability courses built for real supply chain work */}
-      <section className="bg-white border-y border-[#E7E2D7] py-16">
+      <section id="about" className="bg-white border-y border-[#E7E2D7] py-16 scroll-mt-20">
+        <div id="why-hestiya" className="scroll-mt-20" />
         <div className="max-w-4xl mx-auto px-6 text-center space-y-6">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-100 text-stone-800 text-xs font-bold uppercase tracking-wider">
             Built for Practice
@@ -434,69 +452,121 @@ export default function Home() {
             {courses.map((course) => (
               <div 
                 key={course.id} 
-                className="bg-white rounded-3xl border border-[#E5E0D8] overflow-hidden flex flex-col justify-between hover:shadow-[0_16px_40px_rgba(0,0,0,0.06)] transition-all group"
+                className="bg-white rounded-3xl border border-[#E5E0D8] overflow-hidden flex flex-col justify-between hover:shadow-[0_16px_40px_rgba(0,0,0,0.08)] transition-all group hover:border-emerald-600/40"
               >
                 <div>
                   {/* Image banner with overlay tag */}
-                  <div className="relative h-60 w-full overflow-hidden">
+                  <div className="relative h-64 w-full overflow-hidden">
                     <div 
                       className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
                       style={{ backgroundImage: `url('${course.image}')` }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/40 to-transparent" />
                     
-                    <div className="absolute top-4 left-4">
-                      <span className="px-3 py-1 rounded-full bg-amber-400 text-stone-950 font-extrabold text-xs shadow-xs">
+                    {/* Top Badges */}
+                    <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                      <span className="px-3.5 py-1.5 rounded-full bg-amber-400 text-stone-950 font-extrabold text-xs shadow-xs">
                         {course.badge}
+                      </span>
+                      <span className="px-3 py-1 rounded-full bg-emerald-900/90 text-emerald-200 border border-emerald-500/30 text-[11px] font-bold shadow-xs backdrop-blur-xs">
+                        {course.passCutoff} • 100 MCQs
                       </span>
                     </div>
 
+                    {/* Bottom Metadata Bar */}
                     <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs font-semibold">
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-amber-300" /> {course.duration}
                       </span>
-                      <span className="flex items-center gap-1">
+                      <span className="flex items-center gap-1.5">
                         <BookOpen className="w-3.5 h-3.5 text-amber-300" /> {course.modules} Modules • {course.lessons} Lessons
                       </span>
                     </div>
                   </div>
 
                   {/* Body Content */}
-                  <div className="p-8 space-y-4">
-                    <h3 className="text-2xl font-extrabold text-stone-950 leading-snug group-hover:text-emerald-800 transition-colors">
-                      {course.title}
-                    </h3>
-                    
-                    <p className="text-sm text-stone-600 leading-relaxed italic">
-                      &ldquo;{course.hook}&rdquo;
-                    </p>
+                  <div className="p-7 sm:p-8 space-y-5">
+                    <div className="space-y-2">
+                      <h3 className="text-2xl font-extrabold text-stone-950 leading-snug group-hover:text-emerald-800 transition-colors font-serif">
+                        {course.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-stone-600 leading-relaxed italic">
+                        &ldquo;{course.hook}&rdquo;
+                      </p>
+                    </div>
 
-                    <div className="pt-2 space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-wider text-stone-400">Key Syllabus Focus:</p>
+                    {/* Examination & Feature Badges */}
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold">
+                        100 Dynamic MCQs
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 border border-stone-200 text-[11px] font-bold">
+                        500 Question Pool
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold">
+                        3 Retakes Included
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">
+                        Verifiable Serial Credential
+                      </span>
+                    </div>
+
+                    {/* Key Syllabus Focus */}
+                    <div className="pt-2 space-y-2.5">
+                      <p className="text-xs font-bold uppercase tracking-wider text-stone-400">Core Curriculum Competencies:</p>
                       {course.highlights.map((h, i) => (
                         <div key={i} className="flex items-start gap-2 text-xs text-stone-700">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
-                          <span>{h}</span>
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                          <span className="leading-relaxed">{h}</span>
                         </div>
                       ))}
                     </div>
+
+                    {/* Pricing & Access Box */}
+                    <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] uppercase font-bold text-stone-400 block">Tuition / Enrolment</span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-xl font-black text-stone-900 font-serif">{course.price}</span>
+                          <span className="text-[11px] text-stone-500">all-inclusive</span>
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                        Exam & Certificate Included
+                      </span>
+                    </div>
+
                   </div>
                 </div>
 
                 {/* Bottom Action Footer */}
-                <div className="p-8 pt-0 flex flex-col sm:flex-row gap-2.5">
-                  <Link 
-                    href={`/courses/${course.slug}`}
-                    className="w-full py-3 px-4 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 font-semibold text-xs sm:text-sm transition-colors text-center cursor-pointer"
+                <div className="p-7 sm:p-8 pt-0 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Link 
+                      href={`/courses/${course.slug}`}
+                      className="w-full sm:w-1/2 py-3 px-3.5 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-800 font-bold text-xs sm:text-sm transition-colors text-center cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      <BookOpen className="w-4 h-4 text-stone-500" />
+                      <span>View Syllabus</span>
+                    </Link>
+
+                    <Link 
+                      href={`/courses/${course.slug}/exam`}
+                      className="w-full sm:w-1/2 py-3 px-3.5 rounded-xl border border-emerald-300 hover:bg-emerald-50 text-emerald-800 font-bold text-xs sm:text-sm transition-colors text-center cursor-pointer inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Award className="w-4 h-4 text-emerald-600" />
+                      <span>Exam Portal</span>
+                    </Link>
+                  </div>
+
+                  <button 
+                    type="button"
+                    onClick={() => setSelectedPurchaseCourse({ slug: course.slug, title: course.title })}
+                    className="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-950/10 transition-all flex items-center justify-center gap-2 cursor-pointer transform active:scale-98"
                   >
-                    View the syllabus
-                  </Link>
-                  <Link 
-                    href={`/register?course=${course.slug}`}
-                    className="w-full py-3 px-4 rounded-xl bg-stone-900 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    Enroll in {course.id === 1 ? 'ESG Basics' : 'Carbon Markets & I-RECs'} <ArrowRight className="w-4 h-4" />
-                  </Link>
+                    <span>Enrol in {course.id === 1 ? 'ESG Basics' : 'Carbon Markets'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
                 </div>
 
               </div>
@@ -732,29 +802,101 @@ export default function Home() {
       </section>
 
       {/* Section: Sustainability training for teams */}
-      <section className="py-16 bg-[#FAF8F5] border-t border-[#E7E2D7]">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="bg-white border border-[#E5E0D8] rounded-3xl p-8 sm:p-12 shadow-xs flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-3 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-stone-100 text-stone-800 text-xs font-bold uppercase tracking-wider">
-                <Building2 className="w-3.5 h-3.5" /> Corporate Training
+      <section className="py-20 bg-[#FAF8F5] border-t border-[#E7E2D7]">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="bg-white border border-[#E5E0D8] rounded-3xl p-8 sm:p-12 lg:p-14 shadow-sm space-y-10">
+            
+            {/* Top Row: Title, Subtitle & Action */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-stone-200">
+              <div className="space-y-4 max-w-3xl">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold uppercase tracking-wider">
+                  <Building2 className="w-4 h-4 text-emerald-700" />
+                  <span>Corporate Cohorts & Enterprise Training</span>
+                </div>
+                <h3 className="text-3xl sm:text-4xl font-black text-stone-950 tracking-tight font-serif">
+                  Sustainability training for teams
+                </h3>
+                <p className="text-stone-700 text-base sm:text-lg leading-relaxed">
+                  Training a whole department on ESG, Scope 3 and carbon market basics? Talk to an Education Advisor about enrolling your team in corporate sustainability courses that fit your supply chain.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsAdvisorModalOpen(true)}
+                  className="px-8 py-4 bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold rounded-2xl text-sm shadow-md shadow-emerald-950/20 transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer transform active:scale-98"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>Talk to an Education Advisor</span>
+                </button>
+                <a
+                  href="mailto:admissions@hestiya.earth?subject=Corporate%20Sustainability%20Training%20Inquiry"
+                  className="px-6 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-2xl text-xs transition-colors inline-flex items-center justify-center gap-2 text-center border border-stone-200"
+                >
+                  <span>Email admissions@hestiya.earth</span>
+                </a>
+              </div>
+            </div>
+
+            {/* 4 Enterprise Pillars Grid */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              
+              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
+                  <Users className="w-4 h-4" />
+                </div>
+                <h4 className="font-bold text-stone-900 text-sm">Flexible Team Cohorts</h4>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Seat licenses from 5 to 500+ employees with centralized onboarding and consolidated GST invoice billing.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-bold text-xs">
+                  <Clock className="w-4 h-4" />
+                </div>
+                <h4 className="font-bold text-stone-900 text-sm">Zero Schedule Clashes</h4>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  100% self-paced 12–20 minute modular lessons so employees complete training without missing work commitments.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-xs">
+                  <Factory className="w-4 h-4" />
+                </div>
+                <h4 className="font-bold text-stone-900 text-sm">Applied Sector Scenarios</h4>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Practical case studies focused on garment supply chains, manufacturing emissions, and carbon attribute claims.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
+                <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center font-bold text-xs">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <h4 className="font-bold text-stone-900 text-sm">Audit-Verifiable Seals</h4>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Individual blockchain-serial certificates for every team member to prove compliance to international buyers.
+                </p>
+              </div>
+
+            </div>
+
+            {/* Bottom Proof Strip */}
+            <div className="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-500 font-medium">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Aligned with EU CSRD, CSDDD, German LkSG & GHG Protocol
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-stone-950 tracking-tight">
-                Sustainability training for teams
-              </h3>
-              <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
-                Training a whole department on ESG, Scope 3 and carbon market basics? Talk to an Education Advisor about enrolling your team in corporate sustainability courses that fit your supply chain.
-              </p>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Dedicated Academic Advisor Support Included
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Instant Public Registry Verification
+              </span>
             </div>
-            <div className="flex-shrink-0">
-              <a 
-                href="mailto:admissions@hestiya.earth?subject=Corporate%20Sustainability%20Training%20Inquiry"
-                className="px-6 py-4 bg-stone-950 hover:bg-emerald-900 text-white font-bold rounded-xl text-sm transition-all inline-flex items-center gap-2 shadow-xs"
-              >
-                <Mail className="w-4 h-4" />
-                Talk to an Education Advisor
-              </a>
-            </div>
+
           </div>
         </div>
       </section>
@@ -852,6 +994,24 @@ export default function Home() {
 
         </div>
       </section>
+
+      {/* Direct In-Page Course Purchase & Enrolment Modal */}
+      {selectedPurchaseCourse && (
+        <CoursePurchaseModal
+          isOpen={!!selectedPurchaseCourse}
+          onClose={() => setSelectedPurchaseCourse(null)}
+          courseSlug={selectedPurchaseCourse.slug}
+          courseTitle={selectedPurchaseCourse.title}
+        />
+      )}
+
+      {/* Education Advisor Modal for Team Training */}
+      <AdvisorModal
+        isOpen={isAdvisorModalOpen}
+        onClose={() => setIsAdvisorModalOpen(false)}
+        title="Corporate Sustainability Training Inquiry"
+        subtitle="Connect with our academic faculty to discuss team cohorts, enterprise seat licensing, or custom supply chain syllabus alignment."
+      />
 
       {/* Footer */}
       <Footer dark={false} />

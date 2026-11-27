@@ -7,9 +7,11 @@ import {
   Search, 
   Download, 
   ShieldCheck, 
+  ShieldAlert,
+  Ban,
+  RotateCcw,
   Trash2, 
   Loader2, 
-  Building2,
   ExternalLink
 } from 'lucide-react';
 
@@ -35,25 +37,28 @@ export default function AdminCertificatesPage() {
   const [certificates, setCertificates] = useState<CertificateItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'Valid' | 'Revoked'>('all');
+  const [actioningId, setActioningId] = useState<string | null>(null);
 
   // Fetch issued certificates
-  const fetchCertificates = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/certificates');
-      const data = await res.json();
-      if (data.success && Array.isArray(data.certificates)) {
-        setCertificates(data.certificates);
-      }
-    } catch (err) {
-      console.error('Error fetching admin certificates:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchCertificates();
+    let active = true;
+    fetch('/api/admin/certificates')
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data.success && Array.isArray(data.certificates)) {
+          setCertificates(data.certificates);
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching admin certificates:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Handle Certificate Deletion
@@ -76,8 +81,45 @@ export default function AdminCertificatesPage() {
     }
   };
 
+  // Handle Certificate Revocation / Re-issue
+  const handleStatusAction = async (
+    certId: string,
+    certSerial: string,
+    action: 'revoke' | 'reissue'
+  ) => {
+    const confirmMsg =
+      action === 'revoke'
+        ? `Revoke certificate ${certSerial}? Public verification will immediately mark it as Revoked.`
+        : `Re-issue certificate ${certSerial} and restore its Valid status?`;
+    if (!window.confirm(confirmMsg)) return;
+
+    setActioningId(certId);
+    try {
+      const res = await fetch('/api/admin/certificates', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: certId, action }),
+      });
+      const data = await res.json();
+      if (data.success && data.certificate) {
+        setCertificates((prev) =>
+          prev.map((c) => (c.id === certId ? data.certificate : c))
+        );
+      } else {
+        alert(data.error || `Failed to ${action} certificate`);
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error updating certificate status');
+    } finally {
+      setActioningId(null);
+    }
+  };
+
   // Filtered certificates for main table
   const filteredCertificates = certificates.filter((cert) => {
+    const normalizedStatus = (cert.status || 'Valid').toLowerCase() === 'revoked' ? 'Revoked' : 'Valid';
+    if (statusFilter !== 'all' && normalizedStatus !== statusFilter) return false;
     const q = searchTerm.toLowerCase();
     const student = (cert.learnerName || '').toLowerCase();
     const ser = (cert.serial || '').toLowerCase();
@@ -85,6 +127,9 @@ export default function AdminCertificatesPage() {
     const comp = (cert.user?.company || '').toLowerCase();
     return student.includes(q) || ser.includes(q) || course.includes(q) || comp.includes(q);
   });
+
+  const validCount = certificates.filter((c) => (c.status || 'Valid').toLowerCase() !== 'revoked').length;
+  const revokedCount = certificates.length - validCount;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -124,10 +169,24 @@ export default function AdminCertificatesPage() {
             className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium"
           />
         </div>
-        <div className="flex items-center gap-3 text-xs font-semibold text-gray-500">
-          <span className="px-3.5 py-1.5 bg-gray-100 rounded-xl text-gray-700 font-medium border border-gray-200">
-            Total Issued: <strong className="text-gray-900 font-extrabold">{certificates.length}</strong>
-          </span>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-gray-500">
+          {(['all', 'Valid', 'Revoked'] as const).map((tab) => {
+            const count = tab === 'all' ? certificates.length : tab === 'Valid' ? validCount : revokedCount;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setStatusFilter(tab)}
+                className={`px-3 py-1.5 rounded-xl font-bold border transition-colors cursor-pointer ${
+                  statusFilter === tab
+                    ? 'bg-gray-900 text-white border-gray-900'
+                    : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                }`}
+              >
+                {tab === 'all' ? 'All' : tab} ({count})
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -137,8 +196,7 @@ export default function AdminCertificatesPage() {
           <table className="w-full text-left text-sm text-gray-600 min-w-[760px]">
             <thead className="bg-gray-50/75 text-xs uppercase font-bold text-gray-500 border-b border-gray-100">
               <tr>
-                <th className="py-3.5 px-6">Certificate ID</th>
-                <th className="py-3.5 px-4">Student & Company</th>
+                <th className="py-3.5 px-6">Student</th>
                 <th className="py-3.5 px-4">Course</th>
                 <th className="py-3.5 px-4">Score</th>
                 <th className="py-3.5 px-4">Issued Date</th>
@@ -149,14 +207,14 @@ export default function AdminCertificatesPage() {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-400">
+                  <td colSpan={6} className="py-12 text-center text-gray-400">
                     <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-primary" />
                     <span>Loading certificates...</span>
                   </td>
                 </tr>
               ) : filteredCertificates.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-gray-400">
+                  <td colSpan={6} className="py-12 text-center text-gray-400">
                     <Award className="w-10 h-10 mx-auto mb-2 text-gray-300 stroke-[1.5]" />
                     <p className="font-semibold text-gray-700">No certificates found</p>
                     <p className="text-xs text-gray-400 mt-1">
@@ -167,24 +225,13 @@ export default function AdminCertificatesPage() {
               ) : (
                 filteredCertificates.map((cert) => (
                   <tr key={cert.id} className="hover:bg-gray-50/50 transition-colors">
-                    
-                    {/* Certificate ID */}
-                    <td className="py-4 px-6 font-mono text-xs font-bold text-gray-900">
-                      <span className="px-2.5 py-1 bg-gray-100 border border-gray-200 rounded text-gray-800">
-                        {cert.serial}
-                      </span>
-                    </td>
 
-                    {/* Student & Company */}
-                    <td className="py-4 px-4">
+                    {/* Student */}
+                    <td className="py-4 px-6">
                       <div className="font-bold text-gray-900">{cert.learnerName}</div>
-                      {cert.user?.company ? (
-                        <div className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md mt-0.5">
-                          <Building2 className="w-3 h-3" /> {cert.user.company}
-                        </div>
-                      ) : (
+                      {cert.user?.email && (
                         <div className="text-[11px] text-gray-400">
-                          {cert.user?.email || 'Individual Learner'}
+                          {cert.user.email}
                         </div>
                       )}
                     </td>
@@ -210,13 +257,19 @@ export default function AdminCertificatesPage() {
 
                     {/* Status */}
                     <td className="py-4 px-4">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <ShieldCheck className="w-3.5 h-3.5" /> {cert.status || 'Valid'}
-                      </span>
+                      {(cert.status || 'Valid').toLowerCase() === 'revoked' ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                          <ShieldAlert className="w-3.5 h-3.5" /> Revoked
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <ShieldCheck className="w-3.5 h-3.5" /> {cert.status || 'Valid'}
+                        </span>
+                      )}
                     </td>
 
-                    {/* Actions: Download, Public Verify, Delete */}
-                    <td className="py-4 px-6 text-right whitespace-nowrap space-x-2">
+                    {/* Actions: Download, Public Verify, Revoke/Re-issue, Delete */}
+                    <td className="py-4 px-6 text-right whitespace-nowrap space-x-1.5">
                       {cert.fileUrl ? (
                         <a
                           href={cert.fileUrl}
@@ -238,6 +291,37 @@ export default function AdminCertificatesPage() {
                       >
                         <ExternalLink className="w-3 h-3" />
                       </Link>
+                      {(cert.status || 'Valid').toLowerCase() === 'revoked' ? (
+                        <button
+                          type="button"
+                          disabled={actioningId === cert.id}
+                          onClick={() => handleStatusAction(cert.id, cert.serial, 'reissue')}
+                          title="Re-issue certificate"
+                          className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        >
+                          {actioningId === cert.id ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <RotateCcw className="w-3 h-3" />
+                          )}
+                          <span>Re-issue</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={actioningId === cert.id}
+                          onClick={() => handleStatusAction(cert.id, cert.serial, 'revoke')}
+                          title="Revoke certificate"
+                          className="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                        >
+                          {actioningId === cert.id ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Ban className="w-3 h-3" />
+                          )}
+                          <span>Revoke</span>
+                        </button>
+                      )}
                       <button
                         onClick={() => handleDelete(cert.id, cert.serial)}
                         title="Delete certificate"

@@ -21,6 +21,11 @@ model User {
   referredById            String?
   rewardBalance           Float         @default(0)
   referralDiscountPercent Float         @default(0)
+  portfolioSlug           String?       @unique
+  isPortfolioPublic       Boolean       @default(false)
+  headline                String?
+  bio                     String?
+  linkedinUrl             String?
   referrer                User?         @relation("UserReferralHierarchy", fields: [referredById], references: [id])
   referredStudents        User[]        @relation("UserReferralHierarchy")
   createdAt               DateTime      @default(now())
@@ -31,6 +36,8 @@ model User {
   referralsGiven          Referral[]    @relation("ReferralsGiven")
   referralReceived        Referral?     @relation("ReferralReceived")
   orders                  Order[]
+  lessonNotes             LessonNote[]
+  notifications           Notification[]
 }
 
 // 2. Course (Course ki details)
@@ -94,10 +101,14 @@ model Slide {
 
 // 6. Assessment & Questions (MCQ + Short Answer)
 model Assessment {
-  id        String   @id @default(uuid())
-  courseId  String   @unique
-  course    Course   @relation(fields: [courseId], references: [id])
-  passMark  Int
+  id                  String   @id @default(uuid())
+  courseId            String   @unique
+  course              Course   @relation(fields: [courseId], references: [id])
+  passMark            Int      @default(80)
+  examDurationMinutes Int      @default(120)
+  maxAttempts         Int      @default(3)
+  tabSwitchLimit      Int      @default(3)
+  sampleQuestionCount Int      @default(100)
   
   questions Question[]
 }
@@ -209,4 +220,64 @@ model Order {
   paymentStatus   String   @default("PAID") // PAID, PENDING, FAILED
   paymentMethod   String   @default("DIRECT") // DIRECT, RAZORPAY, STRIPE, CARD
   createdAt       DateTime @default(now())
+}
+
+// 12. In-Lesson Smart Notes & Bookmarks (Cross-Device Sync)
+model LessonNote {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseSlug   String
+  lessonId     Int
+  lessonRef    String?
+  lessonTitle  String?
+  moduleOrder  Int?
+  moduleTitle  String?
+  noteText     String   @default("")
+  tags         String   @default("[]")
+  isBookmarked Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, courseSlug, lessonId])
+  @@index([userId, courseSlug])
+}
+
+// 13. Admin Question Bank Overrides & Custom Questions
+model QuestionBankOverride {
+  id            String   @id @default(uuid())
+  courseSlug    String
+  questionId    Int
+  moduleId      Int      @default(1)
+  topic         String
+  stem          String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctAnswer String   // 'a' | 'b' | 'c' | 'd'
+  explanation   String   @default("")
+  isDisabled    Boolean  @default(false)
+  isCustom      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([courseSlug, questionId])
+  @@index([courseSlug])
+}
+
+// 14. Learner In-App Notifications
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // EXAM_PASSED | EXAM_FAILED | CERTIFICATE_ISSUED | ATTEMPTS_RESET | GENERAL
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
 }

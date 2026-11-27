@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import prisma from '@/lib/prisma';
 import { generateReferralCode, ensureUserReferralCode, linkReferral } from '@/lib/referral';
+import { notifyLearner } from '@/lib/notifications';
 
 // ============================================================================
 // STUDENT COURSE ENROLLMENT API - POST /api/enroll
@@ -158,6 +159,19 @@ export async function POST(request: Request) {
         },
       });
     }
+
+    // Notify learner (in-app + automated email)
+    await notifyLearner({
+      userId: user.id,
+      email: user.email,
+      learnerName: user.name,
+      type: 'GENERAL',
+      title: 'Course Enrollment Confirmed',
+      message: `You are now enrolled in ${finalCourseTitle}. You can access all lessons and track your certification progress from your learner dashboard.`,
+      link: `/courses/${finalCourseSlug}`,
+      emailSubject: `Enrollment Confirmed: ${finalCourseTitle} — Hestiya University`,
+      ctaLabel: 'Start Learning',
+    });
 
     // 6. Record in Contact table for audit trail & inquiry tracking
     try {

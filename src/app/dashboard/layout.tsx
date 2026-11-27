@@ -19,8 +19,20 @@ import {
   Calendar,
   ShieldCheck,
   ExternalLink,
-  Gift
+  Gift,
+  GraduationCap,
+  CheckCheck
 } from 'lucide-react';
+
+interface NotificationItem {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  link: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
 
 interface AuthUser {
   id?: string;
@@ -36,8 +48,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [user, setUser] = useState<AuthUser | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   // Load user data from localStorage on mount & listen for realtime updates
   useEffect(() => {
@@ -59,20 +75,73 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     };
   }, []);
 
-  // Close profile popup when clicking outside
+  // Close profile or notifications popup when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
         setIsProfileOpen(false);
       }
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setIsNotificationsOpen(false);
+      }
     }
-    if (isProfileOpen) {
+    if (isProfileOpen || isNotificationsOpen) {
       document.addEventListener('mousedown', handleClickOutside);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isProfileOpen]);
+  }, [isProfileOpen, isNotificationsOpen]);
+
+  // Fetch learner notifications when user is loaded
+  useEffect(() => {
+    if (!user?.id && !user?.email) return;
+    let active = true;
+    const params = new URLSearchParams();
+    if (user.id) params.set('userId', user.id);
+    if (user.email) params.set('email', user.email);
+
+    fetch(`/api/student/notifications?${params.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !data?.success) return;
+        setNotifications(data.notifications || []);
+        setUnreadCount(data.unreadCount || 0);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [user?.id, user?.email]);
+
+  const handleMarkNotificationRead = async (notificationId?: string, markAllRead = false) => {
+    try {
+      const res = await fetch('/api/student/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user?.id,
+          email: user?.email,
+          notificationId,
+          markAllRead,
+        }),
+      });
+      const data = await res.json();
+      if (data?.success) {
+        setUnreadCount(data.unreadCount ?? 0);
+        if (markAllRead) {
+          setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+        } else if (notificationId) {
+          setNotifications((prev) =>
+            prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n))
+          );
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  };
 
   // Sign out handler
   const handleSignOut = async () => {
@@ -118,7 +187,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       {/* Sidebar (Responsive Drawer) */}
-      <aside className={`w-64 bg-white border-r border-gray-200 flex flex-col fixed h-full z-40 shadow-md lg:shadow-sm transition-transform duration-300 lg:translate-x-0 ${
+      <aside className={`w-64 bg-white border-r border-gray-200 flex flex-col fixed h-full z-40 shadow-md lg:shadow-sm transition-transform duration-300 lg:translate-x-0 print:hidden ${
         isMobileOpen ? 'translate-x-0' : '-translate-x-full'
       }`}>
         
@@ -160,19 +229,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               )}
             </Link>
             <Link 
-              href="/courses" 
+              href="/dashboard/courses" 
               onClick={() => setIsMobileOpen(false)}
               className={`group flex items-center justify-between px-3.5 py-3 text-sm rounded-xl transition-all ${
-                pathname?.startsWith('/dashboard/courses') || pathname?.startsWith('/courses')
+                pathname?.startsWith('/dashboard/courses')
                   ? 'bg-emerald-50 text-emerald-900 font-extrabold border-l-4 border-emerald-600 shadow-2xs' 
                   : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-semibold'
               }`}
             >
               <div className="flex items-center min-w-0">
-                <BookOpen className={`mr-3 flex-shrink-0 h-5 w-5 ${pathname?.startsWith('/courses') ? 'text-emerald-700 stroke-[2.5]' : 'text-gray-400 group-hover:text-primary'}`} />
-                <span>Courses</span>
+                <BookOpen className={`mr-3 flex-shrink-0 h-5 w-5 ${pathname?.startsWith('/dashboard/courses') ? 'text-emerald-700 stroke-[2.5]' : 'text-gray-400 group-hover:text-primary'}`} />
+                <span>My Courses</span>
               </div>
-              {(pathname?.startsWith('/dashboard/courses') || pathname?.startsWith('/courses')) && (
+              {pathname?.startsWith('/dashboard/courses') && (
                 <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 ml-2" />
               )}
             </Link>
@@ -190,6 +259,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <span>Certificates</span>
               </div>
               {pathname?.startsWith('/dashboard/certificates') && (
+                <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 ml-2" />
+              )}
+            </Link>
+            <Link 
+              href="/dashboard/transcript" 
+              onClick={() => setIsMobileOpen(false)}
+              className={`group flex items-center justify-between px-3.5 py-3 text-sm rounded-xl transition-all ${
+                pathname?.startsWith('/dashboard/transcript')
+                  ? 'bg-emerald-50 text-emerald-900 font-extrabold border-l-4 border-emerald-600 shadow-2xs' 
+                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 font-semibold'
+              }`}
+            >
+              <div className="flex items-center min-w-0">
+                <GraduationCap className={`mr-3 flex-shrink-0 h-5 w-5 ${pathname?.startsWith('/dashboard/transcript') ? 'text-emerald-700 stroke-[2.5]' : 'text-gray-400 group-hover:text-primary'}`} />
+                <span>Transcript &amp; Portfolio</span>
+              </div>
+              {pathname?.startsWith('/dashboard/transcript') && (
                 <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0 ml-2" />
               )}
             </Link>
@@ -244,10 +330,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Main Content Wrapper */}
-      <main className="flex-1 lg:ml-64 flex flex-col min-h-screen w-full">
+      <main className="flex-1 lg:ml-64 print:ml-0 flex flex-col min-h-screen w-full">
         
         {/* Top Header */}
-        <header className="h-18 lg:h-20 bg-white/90 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-20">
+        <header className="h-16 sm:h-18 lg:h-20 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-20 shadow-xs print:hidden">
           <div className="flex items-center gap-3">
             <button 
               onClick={() => setIsMobileOpen(true)}
@@ -262,11 +348,97 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
           
           <div className="flex items-center gap-3 sm:gap-6">
-            <button className="text-gray-400 hover:text-primary transition-colors relative p-1.5 rounded-lg hover:bg-gray-50">
-              <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
-              {/* Notification Dot */}
-              <span className="absolute top-1 right-1 block h-2 sm:h-2.5 w-2 sm:w-2.5 rounded-full bg-red-500 ring-2 ring-white" />
-            </button>
+            {/* Notifications Bell & Dropdown */}
+            <div className="relative" ref={notifRef}>
+              <button
+                type="button"
+                onClick={() => setIsNotificationsOpen((prev) => !prev)}
+                className="text-gray-500 hover:text-primary transition-colors relative p-1.5 rounded-lg hover:bg-gray-50 cursor-pointer"
+                aria-label="Notifications"
+                aria-expanded={isNotificationsOpen}
+              >
+                <Bell className="w-5 h-5 sm:w-6 sm:h-6" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {isNotificationsOpen && (
+                <div className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
+                    <div>
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-800">
+                        Notifications
+                      </h4>
+                      <p className="text-[11px] text-gray-500">
+                        {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+                      </p>
+                    </div>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleMarkNotificationRead(undefined, true)}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        <span>Mark all read</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 overflow-y-auto divide-y divide-gray-100">
+                    {notifications.length === 0 ? (
+                      <div className="py-10 px-4 text-center text-xs text-gray-400">
+                        No notifications yet. Exam results, certificates, and attempt updates will appear here.
+                      </div>
+                    ) : (
+                      notifications.map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => {
+                            if (!n.isRead) {
+                              handleMarkNotificationRead(n.id, false);
+                            }
+                            setIsNotificationsOpen(false);
+                            if (n.link) {
+                              router.push(n.link);
+                            }
+                          }}
+                          className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors flex items-start gap-2.5 cursor-pointer ${
+                            !n.isRead ? 'bg-emerald-50/40' : ''
+                          }`}
+                        >
+                          <span
+                            className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                              !n.isRead ? 'bg-emerald-600' : 'bg-transparent'
+                            }`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-gray-900 leading-snug">
+                              {n.title}
+                            </p>
+                            <p className="text-[11px] text-gray-600 mt-0.5 leading-relaxed">
+                              {n.message}
+                            </p>
+                            <p className="text-[10px] text-gray-400 mt-1">
+                              {new Date(n.createdAt).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </p>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
             
             {/* Real User Profile Pill & Click Popup */}
             <div className="relative" ref={profileRef}>

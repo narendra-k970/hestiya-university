@@ -17,8 +17,11 @@ import {
   CheckCircle2, 
   Clock, 
   BookOpen, 
-  RefreshCw
+  GraduationCap,
+  Search,
+  X
 } from 'lucide-react';
+import CertificateSocialShare from '@/components/CertificateSocialShare';
 
 interface Certificate {
   id: string;
@@ -44,6 +47,9 @@ export default function UserCertificatesPage() {
   const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedSerial, setCopiedSerial] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'valid' | 'revoked'>('all');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'title'>('newest');
 
   useEffect(() => {
     try {
@@ -107,6 +113,32 @@ export default function UserCertificatesPage() {
     return `https://www.linkedin.com/profile/add?${params.toString()}`;
   };
 
+  const isRevokedCert = (c: Certificate) => (c.status || '').toLowerCase() === 'revoked';
+  const isValidCert = (c: Certificate) => !isRevokedCert(c);
+
+  const filteredCertificates = certificates
+    .filter((cert) => {
+      if (statusFilter === 'valid' && !isValidCert(cert)) return false;
+      if (statusFilter === 'revoked' && !isRevokedCert(cert)) return false;
+
+      const q = searchQuery.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        cert.courseTitle.toLowerCase().includes(q) ||
+        cert.serial.toLowerCase().includes(q) ||
+        cert.learnerName.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      if (sortBy === 'oldest') {
+        return new Date(a.issuedAt).getTime() - new Date(b.issuedAt).getTime();
+      }
+      if (sortBy === 'title') {
+        return a.courseTitle.localeCompare(b.courseTitle);
+      }
+      return new Date(b.issuedAt).getTime() - new Date(a.issuedAt).getTime();
+    });
+
   return (
     <div className="space-y-8 max-w-6xl mx-auto">
       
@@ -125,20 +157,19 @@ export default function UserCertificatesPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => fetchCertificates(user?.email, user?.id)}
-            className="p-2.5 bg-white border border-gray-200 text-gray-600 hover:text-gray-900 rounded-xl hover:bg-gray-50 transition-colors shadow-xs inline-flex items-center gap-1 text-xs font-semibold"
-            title="Refresh certificates"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
           <Link
-            href="/courses"
+            href="/dashboard/transcript"
+            className="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold shadow-xs transition-colors inline-flex items-center gap-1.5"
+          >
+            <GraduationCap className="w-4 h-4" />
+            <span>Transcript &amp; Portfolio</span>
+          </Link>
+          <Link
+            href="/dashboard/courses"
             className="px-4 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold shadow-sm transition-all transform active:scale-95 inline-flex items-center gap-1.5"
           >
             <BookOpen className="w-4 h-4" />
-            <span>Earn More Certifications</span>
+            <span>My Courses</span>
           </Link>
         </div>
       </div>
@@ -186,6 +217,68 @@ export default function UserCertificatesPage() {
 
       </div>
 
+      {/* Search & Filter Bar */}
+      {!loading && certificates.length > 0 && (
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search certificates by course title, serial ID, or learner name..."
+              className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-700 font-medium"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="inline-flex items-center bg-gray-100 rounded-xl p-1 gap-1">
+              {(
+                [
+                  { id: 'all', label: `All (${certificates.length})` },
+                  { id: 'valid', label: `Valid (${certificates.filter(isValidCert).length})` },
+                  { id: 'revoked', label: `Revoked (${certificates.filter(isRevokedCert).length})` },
+                ] as const
+              ).map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setStatusFilter(pill.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    statusFilter === pill.id
+                      ? 'bg-white text-emerald-900 shadow-2xs'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'title')}
+              aria-label="Sort certificates"
+              className="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 cursor-pointer"
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="title">Course Title A–Z</option>
+            </select>
+          </div>
+        </div>
+      )}
+
       {/* Main Certificates Content */}
       {loading ? (
         <div className="bg-white rounded-3xl p-16 border border-gray-100 text-center space-y-3 shadow-xs">
@@ -217,19 +310,37 @@ export default function UserCertificatesPage() {
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <Link
-              href="/courses"
+              href="/dashboard/courses"
               className="px-6 py-3 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-semibold transition-all"
             >
-              Browse All Courses
+              My Purchased Courses
             </Link>
           </div>
         </div>
 
+      ) : filteredCertificates.length === 0 ? (
+        <div className="bg-white rounded-3xl p-10 border border-gray-200 text-center space-y-3 shadow-xs">
+          <Search className="w-9 h-9 text-gray-300 mx-auto" />
+          <h3 className="text-base font-bold text-gray-900">No certificates match your filters</h3>
+          <p className="text-xs text-gray-500">
+            Try clearing your search query or switching the status filter.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery('');
+              setStatusFilter('all');
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
+          >
+            Reset Filters
+          </button>
+        </div>
       ) : (
 
         /* Certificate Cards Grid */
         <div className="space-y-6">
-          {certificates.map((cert) => (
+          {filteredCertificates.map((cert) => (
             <div
               key={cert.id}
               className="bg-white rounded-3xl border border-gray-200 shadow-sm hover:shadow-md transition-all overflow-hidden"
@@ -340,36 +451,16 @@ export default function UserCertificatesPage() {
                         <span>Download / Print PDF</span>
                       </Link>
                     )}
-
-                    {/* Copy Public Verification Link */}
-                    <button
-                      onClick={() => handleCopyLink(cert.serial)}
-                      className="px-4 py-2.5 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5"
-                    >
-                      {copiedSerial === cert.serial ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-700 font-bold">Link Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5 text-gray-500" />
-                          <span>Copy Verification Link</span>
-                        </>
-                      )}
-                    </button>
                   </div>
 
-                  {/* Share on LinkedIn Button */}
-                  <a
-                    href={getLinkedInShareUrl(cert)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-4 py-2.5 bg-[#0077B5] hover:bg-[#005f93] text-white rounded-xl text-xs font-bold transition-all shadow-xs inline-flex items-center gap-2 shrink-0"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>Add to LinkedIn Profile</span>
-                  </a>
+                  {/* LinkedIn 1-Click Credential & Social Sharing */}
+                  <CertificateSocialShare
+                    serial={cert.serial}
+                    courseTitle={cert.courseTitle}
+                    learnerName={cert.learnerName}
+                    score={cert.score}
+                    issuedAt={cert.issuedAt}
+                  />
 
                 </div>
 

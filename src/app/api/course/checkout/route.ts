@@ -9,6 +9,7 @@ import {
   linkReferral,
   REFERRAL_DISCOUNT_PERCENT,
 } from '@/lib/referral';
+import { notifyLearner } from '@/lib/notifications';
 
 // ============================================================================
 // COURSE CHECKOUT & PURCHASE API - /api/course/checkout
@@ -498,6 +499,19 @@ export async function POST(request: Request) {
         },
       });
     }
+
+    // 9. Notify learner (in-app + automated enrollment & receipt email)
+    await notifyLearner({
+      userId: user.id,
+      email: user.email,
+      learnerName: user.name,
+      type: 'GENERAL',
+      title: 'Course Enrollment & Receipt Confirmed',
+      message: `Your enrollment in ${course.title} is confirmed (Order ID: ${order.id}, Amount Paid: ₹${finalAmount.toLocaleString('en-IN')}). You can begin your lessons immediately.`,
+      link: `/courses/${course.slug}`,
+      emailSubject: `Enrollment Confirmed: ${course.title} — Hestiya University`,
+      ctaLabel: 'Start Learning',
+    });
 
     const safeUserPayload = issuedToken
       ? {

@@ -12,9 +12,9 @@ import {
   CheckCircle2, 
   Clock, 
   UserPlus,
-  RefreshCw,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  BarChart3
 } from 'lucide-react';
 
 interface CourseItem {
@@ -142,26 +142,16 @@ export default function AdminDashboardPage() {
       {/* Top Welcome & Actions Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-gray-100 shadow-sm">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Hestiya Learning Operations</h2>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-              Live DB
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">Real-time database statistics of students, curriculum, assessment progress, and verified certificates.</p>
+          <h2 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Hestiya Learning Operations</h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">Overview of students, curriculum, assessment progress, and verified certificates.</p>
         </div>
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap sm:flex-nowrap shrink-0">
-          <button
-            type="button"
-            onClick={() => fetchDashboardStats(true)}
-            disabled={refreshing || loading}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer disabled:opacity-50"
-            title="Refresh Live DB Stats"
+          <Link
+            href="/admin/analytics"
+            className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0"
           >
-            <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Sync DB</span>
-          </button>
+            <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> Exam Analytics
+          </Link>
           <Link
             href="/admin/courses/new"
             className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-primary/20 transition-all hover:-translate-y-0.5 whitespace-nowrap shrink-0"
@@ -270,7 +260,9 @@ export default function AdminDashboardPage() {
                         <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                           C{idx + 1}
                         </div>
-                        <span className="truncate">{course.title}</span>
+                        <Link href="/admin/students" className="truncate hover:text-emerald-700 hover:underline" title="View students who purchased this course in Admin">
+                          {course.title}
+                        </Link>
                       </div>
                     </td>
                     <td className="py-4 px-4 font-medium text-gray-700 text-xs">
@@ -291,18 +283,19 @@ export default function AdminDashboardPage() {
                     <td className="py-4 px-6 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link 
+                          href="/admin/students"
+                          className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-200 transition-colors"
+                          title="View enrolled students in Admin"
+                        >
+                          Enrolled Learners
+                        </Link>
+                        <Link 
                           href={`/courses/${course.slug}`}
                           target="_blank"
                           className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
-                          title="View Live Course"
+                          title="Preview Public Course Page"
                         >
                           <ExternalLink className="w-4 h-4" />
-                        </Link>
-                        <Link 
-                          href="/admin/courses"
-                          className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold rounded-lg transition-colors"
-                        >
-                          Manage
                         </Link>
                       </div>
                     </td>
@@ -363,7 +356,13 @@ export default function AdminDashboardPage() {
                       <div className="text-xs text-gray-400">{student.email}</div>
                     </td>
                     <td className="py-4 px-4 font-medium text-gray-700 max-w-xs truncate text-xs">
-                      {student.course}
+                      <Link 
+                        href="/admin/students"
+                        className="text-emerald-700 hover:text-emerald-900 font-bold hover:underline inline-flex items-center gap-1"
+                        title="View purchase & enrolment details in Admin Students"
+                      >
+                        <span>{student.course}</span>
+                      </Link>
                     </td>
                     <td className="py-4 px-4">
                       <div className="w-36 space-y-1">
@@ -395,9 +394,9 @@ export default function AdminDashboardPage() {
                     <td className="py-4 px-6 text-right">
                       <Link 
                         href="/admin/students"
-                        className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold rounded-lg transition-colors inline-block"
+                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition-colors inline-block"
                       >
-                        View Profile
+                        View Purchases
                       </Link>
                     </td>
                   </tr>
