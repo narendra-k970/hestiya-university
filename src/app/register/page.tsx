@@ -514,37 +514,6 @@ function RegisterContent() {
                 </div>
               </div>
 
-              {/* Referral Code (Optional) */}
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="referralCode" className="block text-xs font-semibold text-stone-700">
-                    Referral Code (Optional)
-                  </label>
-                  {formData.referralCode && (
-                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
-                      10% Discount Applied
-                    </span>
-                  )}
-                </div>
-                <div className="relative">
-                  <Gift className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    id="referralCode"
-                    name="referralCode"
-                    type="text"
-                    value={formData.referralCode}
-                    onChange={(e) => {
-                      setFormData((prev) => ({ ...prev, referralCode: e.target.value.toUpperCase() }));
-                    }}
-                    placeholder="e.g. HEST-7K2M9P"
-                    className="appearance-none block w-full pl-9 pr-3 py-2.5 border border-stone-300 rounded-xl shadow-xs placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 focus:border-emerald-600 text-sm font-mono uppercase font-bold text-stone-900 bg-white transition-all tracking-wider"
-                  />
-                </div>
-                <p className="text-[11px] text-emerald-700 font-medium mt-1">
-                  🎁 Referral Benefit: You get <strong>10% OFF</strong> on all course tracks, and your referrer earns a <strong>₹500 Reward Credit</strong>!
-                </p>
-              </div>
-
               {/* Password Reminder Callout */}
               <div className="p-3 bg-stone-50 border border-stone-200/80 rounded-xl text-xs text-stone-600 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" />

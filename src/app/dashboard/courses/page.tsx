@@ -327,26 +327,26 @@ export default function StudentPurchasedCoursesPage() {
               {/* Forensic Details Grid: Purchase Info + Progress + Certification */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 
-                {/* 1. Payment Amount */}
+                {/* 1. Enrolment Status */}
                 <div className="bg-[#FAF8F5] border border-[#E7E2D7] rounded-2xl p-4">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
-                    Amount Paid
+                    Enrolment Status
                   </span>
                   <span className="text-base sm:text-lg font-black text-stone-900 block">
-                    ₹{(course.finalAmount || 4999).toLocaleString('en-IN')}
+                    Active
                   </span>
                   <span className="text-[11px] text-emerald-700 font-semibold mt-0.5 block">
-                    ✓ Paid in Full
+                    ✓ Full Course Access
                   </span>
                 </div>
 
-                {/* 2. Original Value */}
+                {/* 2. Enrolment Type */}
                 <div className="bg-[#FAF8F5] border border-[#E7E2D7] rounded-2xl p-4">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
-                    Payment Method
+                    Access Mode
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-stone-800 block truncate">
-                    {course.paymentMethod || 'Online Payment'}
+                    Self-Paced Track
                   </span>
                   <span className="text-[11px] text-stone-500 font-medium mt-0.5 block">
                     Direct Enrolment

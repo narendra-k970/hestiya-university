@@ -56,6 +56,13 @@ export default function LoginPage() {
         }),
       });
 
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          `Server returned an unexpected response (HTTP ${response.status}). Please check server logs or restart the dev server.`
+        );
+      }
+
       const data = await response.json();
 
       if (!response.ok) {

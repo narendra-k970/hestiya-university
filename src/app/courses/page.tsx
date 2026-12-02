@@ -127,15 +127,6 @@ const coursesData: CourseTrack[] = [
   }
 ];
 
-const POPULAR_SEARCH_TAGS = [
-  'Scope 3 GHG',
-  'I-RECs & EACs',
-  'ZDHC Chemicals',
-  'Carbon Markets',
-  'Article 6 Paris',
-  'Forensic Audits'
-];
-
 export default function CourseCataloguePage() {
   // Discovery & Filtering States
   const [searchQuery, setSearchQuery] = useState('');
@@ -381,27 +372,6 @@ export default function CourseCataloguePage() {
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Quick-Pill Recommendations */}
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1 shrink-0">
-              <Flame className="w-3.5 h-3.5 text-amber-500" /> Popular Topics:
-            </span>
-            {POPULAR_SEARCH_TAGS.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setSearchQuery(tag)}
-                className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  searchQuery.toLowerCase() === tag.toLowerCase()
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'bg-stone-100 hover:bg-emerald-50 hover:text-emerald-900 text-stone-700 border border-stone-200/80'
-                }`}
-              >
-                {tag}
-              </button>
-            ))}
           </div>
 
           {/* Domain Category Filter Tabs & Filter Toggles */}
@@ -722,10 +692,11 @@ export default function CourseCataloguePage() {
                         </div>
                       ) : (
                         <div className="flex items-baseline gap-2">
-                          <span className="text-xl font-black font-mono text-stone-900">₹{course.price.toLocaleString('en-IN')}</span>
-                          <span className="text-xs text-stone-400 line-through font-mono">₹{course.originalPrice.toLocaleString('en-IN')}</span>
-                          <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                            10% OFF with Referral
+                          <span className="text-xs font-extrabold uppercase px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+                            Enrolment Open
+                          </span>
+                          <span className="text-xs text-stone-500 font-medium">
+                            Self-Paced • Certificate Included
                           </span>
                         </div>
                       )}
@@ -761,10 +732,10 @@ export default function CourseCataloguePage() {
                         </Link>
                       ) : (
                         <Link
-                          href={`/courses/${course.slug}`}
+                          href={`/register?course=${course.slug}`}
                           className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#15803d] hover:bg-[#166534] text-white text-sm font-bold shadow-md shadow-emerald-950/20 hover:shadow-lg transition-all flex items-center justify-center gap-2 group/btn cursor-pointer"
                         >
-                          <span>Enroll (10% OFF)</span>
+                          <span>Start Learning</span>
                           <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
                         </Link>
                       )}

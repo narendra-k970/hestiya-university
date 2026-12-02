@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Gabarito, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SessionWatcher from "@/components/SessionWatcher";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 const gabarito = Gabarito({
   variable: "--font-gabarito",
@@ -38,6 +39,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <SessionWatcher />
         {children}
+        <WhatsAppButton />
       </body>
     </html>
   );

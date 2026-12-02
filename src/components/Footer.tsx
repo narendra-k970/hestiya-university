@@ -10,7 +10,6 @@ import {
   Mail,
   CheckCircle2,
   Globe,
-  Lock,
   Sparkles,
   // ExternalLink,
 } from "lucide-react";
@@ -111,8 +110,8 @@ export default function Footer({ dark = false }: FooterProps) {
           </div>
         </div>
 
-        {/* Main 4-Column Navigation Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8 pb-12 border-b border-[#E7E2D7]">
+        {/* Main Navigation Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 pb-12 border-b border-[#E7E2D7]">
           {/* Column 1: Organization & Identity (Span 2) */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
@@ -204,26 +203,10 @@ export default function Footer({ dark = false }: FooterProps) {
                       : "text-stone-600 hover:text-emerald-800"
                   }`}
                 >
-                  <span>Carbon Markets & I-RECs</span>
+                  <span>Carbon Markets &amp; I-RECs</span>
                   <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">
                     Popular
                   </span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/courses/esg-basics-supply-chains"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  Tier 1–4 Facility Tracing
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/courses/esg-basics-supply-chains"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  Wet Processing & ZDHC Audits
                 </Link>
               </li>
               <li className="pt-1">
@@ -237,28 +220,20 @@ export default function Footer({ dark = false }: FooterProps) {
             </ul>
           </div>
 
-          {/* Column 3: Verification & Audits */}
+          {/* Column 3: Verification & Resources */}
           <div className="space-y-3">
             <h4
               className={`text-xs font-extrabold uppercase tracking-wider ${dark ? "text-gray-200" : "text-stone-900"}`}
             >
-              Verification & Proof
+              Verification &amp; Resources
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
                 <Link
-                  href="/#credentials"
+                  href="/verify"
                   className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
                 >
                   Certificate Verification
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#credentials"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  Serial Number Lookup
                 </Link>
               </li>
               <li>
@@ -274,67 +249,7 @@ export default function Footer({ dark = false }: FooterProps) {
                   href="/#faq"
                   className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
                 >
-                  Assessment Passing Rules
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/admin/login"
-                  className={`inline-flex items-center gap-1 transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  <Lock className="w-3 h-3 text-stone-400" />
-                  <span>Auditor & Faculty Portal</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Student Hub */}
-          <div className="space-y-3">
-            <h4
-              className={`text-xs font-extrabold uppercase tracking-wider ${dark ? "text-gray-200" : "text-stone-900"}`}
-            >
-              Student Hub
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link
-                  href="/login"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  Student Sign In
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/register"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  Create Student Account
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  My Learning Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/dashboard/courses"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  My Enrolled Courses
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/#faq"
-                  className={`transition-colors ${dark ? "text-gray-400 hover:text-emerald-400" : "text-stone-600 hover:text-emerald-800"}`}
-                >
-                  Support & Help FAQ
+                  Support &amp; Help FAQ
                 </Link>
               </li>
             </ul>
@@ -386,14 +301,7 @@ export default function Footer({ dark = false }: FooterProps) {
 
           <div className="flex flex-wrap items-center gap-6 text-xs font-medium">
             <Link
-              href="/#faq"
-              className="hover:text-emerald-700 transition-colors"
-            >
-              Academic Integrity
-            </Link>
-            <span className="text-stone-300">•</span>
-            <Link
-              href="/#credentials"
+              href="/verify"
               className="hover:text-emerald-700 transition-colors"
             >
               Credential Registry
@@ -407,10 +315,10 @@ export default function Footer({ dark = false }: FooterProps) {
             </Link>
             <span className="text-stone-300">•</span>
             <Link
-              href="/admin/login"
+              href="/register"
               className="hover:text-emerald-700 transition-colors"
             >
-              Admin Portal
+              Register
             </Link>
           </div>
         </div>

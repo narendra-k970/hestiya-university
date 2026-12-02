@@ -66,7 +66,6 @@ export default function Home() {
       modules: 7,
       lessons: 22,
       level: "Foundational to Practitioner",
-      price: "₹4,999",
       examFormat: "100 Dynamic MCQs",
       passCutoff: "80% Standard",
       retakes: "3 Retakes Included",
@@ -89,7 +88,6 @@ export default function Home() {
       modules: 7,
       lessons: 25,
       level: "Intermediate Specialist",
-      price: "₹4,999",
       examFormat: "100 Dynamic MCQs",
       passCutoff: "80% Standard",
       retakes: "3 Retakes Included",
@@ -522,13 +520,13 @@ export default function Home() {
                       ))}
                     </div>
 
-                    {/* Pricing & Access Box */}
+                    {/* Program Access Box */}
                     <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] uppercase font-bold text-stone-400 block">Tuition / Enrolment</span>
+                        <span className="text-[10px] uppercase font-bold text-stone-400 block">Program Access</span>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-xl font-black text-stone-900 font-serif">{course.price}</span>
-                          <span className="text-[11px] text-stone-500">all-inclusive</span>
+                          <span className="text-sm font-black text-stone-900">Open Enrolment</span>
+                          <span className="text-[11px] text-stone-500">• Self-Paced</span>
                         </div>
                       </div>
                       <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">
@@ -559,14 +557,13 @@ export default function Home() {
                     </Link>
                   </div>
 
-                  <button 
-                    type="button"
-                    onClick={() => setSelectedPurchaseCourse({ slug: course.slug, title: course.title })}
+                  <Link 
+                    href={`/register?course=${course.slug}`}
                     className="w-full py-3.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-emerald-950/10 transition-all flex items-center justify-center gap-2 cursor-pointer transform active:scale-98"
                   >
-                    <span>Enrol in {course.id === 1 ? 'ESG Basics' : 'Carbon Markets'}</span>
+                    <span>Start Learning</span>
                     <ArrowRight className="w-4 h-4" />
-                  </button>
+                  </Link>
                 </div>
 
               </div>
@@ -804,35 +801,38 @@ export default function Home() {
       {/* Section: Sustainability training for teams */}
       <section className="py-20 bg-[#FAF8F5] border-t border-[#E7E2D7]">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="bg-white border border-[#E5E0D8] rounded-3xl p-8 sm:p-12 lg:p-14 shadow-sm space-y-10">
-            
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#0D211A] via-[#102920] to-[#091611] border border-emerald-900/60 rounded-3xl p-8 sm:p-12 lg:p-14 shadow-xl shadow-emerald-950/15 space-y-10 text-white">
+            {/* Subtle ambient glow */}
+            <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl" />
+
             {/* Top Row: Title, Subtitle & Action */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-stone-200">
-              <div className="space-y-4 max-w-3xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold uppercase tracking-wider">
-                  <Building2 className="w-4 h-4 text-emerald-700" />
-                  <span>Corporate Cohorts & Enterprise Training</span>
+            <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-white/10">
+              <div className="space-y-4 max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                  <Building2 className="w-4 h-4 text-emerald-400" />
+                  <span>Corporate Training</span>
                 </div>
-                <h3 className="text-3xl sm:text-4xl font-black text-stone-950 tracking-tight font-serif">
+                <h3 className="text-3xl sm:text-4xl font-black text-white tracking-tight font-serif">
                   Sustainability training for teams
                 </h3>
-                <p className="text-stone-700 text-base sm:text-lg leading-relaxed">
-                  Training a whole department on ESG, Scope 3 and carbon market basics? Talk to an Education Advisor about enrolling your team in corporate sustainability courses that fit your supply chain.
+                <p className="text-stone-300 text-base sm:text-lg leading-relaxed">
+                  Training a whole department on ESG, Scope 3 and carbon market basics? Talk to an Education Advisor about enrolling your team in corporate sustainability courses tailored to your supply chain.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <div className="flex flex-col gap-3 shrink-0 bg-white/[0.05] border border-white/10 rounded-2xl p-4 sm:p-5 backdrop-blur-sm lg:min-w-[290px]">
                 <button
                   type="button"
                   onClick={() => setIsAdvisorModalOpen(true)}
-                  className="px-8 py-4 bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold rounded-2xl text-sm shadow-md shadow-emerald-950/20 transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer transform active:scale-98"
+                  className="w-full px-6 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-stone-950 font-extrabold rounded-xl text-sm shadow-lg shadow-emerald-950/30 transition-all inline-flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <Mail className="w-4 h-4" />
                   <span>Talk to an Education Advisor</span>
                 </button>
                 <a
                   href="mailto:admissions@hestiya.earth?subject=Corporate%20Sustainability%20Training%20Inquiry"
-                  className="px-6 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-2xl text-xs transition-colors inline-flex items-center justify-center gap-2 text-center border border-stone-200"
+                  className="w-full px-5 py-3 bg-white/10 hover:bg-white/15 text-stone-100 font-semibold rounded-xl text-xs transition-colors inline-flex items-center justify-center gap-2 text-center border border-white/15"
                 >
                   <span>Email admissions@hestiya.earth</span>
                 </a>
@@ -840,60 +840,60 @@ export default function Home() {
             </div>
 
             {/* 4 Enterprise Pillars Grid */}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="relative grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-                  <Users className="w-4 h-4" />
+              <div className="p-5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 hover:border-emerald-400/30 transition-all space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
+                  <Users className="w-5 h-5" />
                 </div>
-                <h4 className="font-bold text-stone-900 text-sm">Flexible Team Cohorts</h4>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Seat licenses from 5 to 500+ employees with centralized onboarding and consolidated GST invoice billing.
+                <h4 className="font-bold text-white text-sm">Flexible Team Cohorts</h4>
+                <p className="text-xs text-stone-300 leading-relaxed">
+                  Onboard teams from 5 to 500+ employees with centralized cohort management and learner progress tracking.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-bold text-xs">
-                  <Clock className="w-4 h-4" />
+              <div className="p-5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 hover:border-amber-400/30 transition-all space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center">
+                  <Clock className="w-5 h-5" />
                 </div>
-                <h4 className="font-bold text-stone-900 text-sm">Zero Schedule Clashes</h4>
-                <p className="text-xs text-stone-600 leading-relaxed">
+                <h4 className="font-bold text-white text-sm">Zero Schedule Clashes</h4>
+                <p className="text-xs text-stone-300 leading-relaxed">
                   100% self-paced 12–20 minute modular lessons so employees complete training without missing work commitments.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center font-bold text-xs">
-                  <Factory className="w-4 h-4" />
+              <div className="p-5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 hover:border-sky-400/30 transition-all space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center">
+                  <Factory className="w-5 h-5" />
                 </div>
-                <h4 className="font-bold text-stone-900 text-sm">Applied Sector Scenarios</h4>
-                <p className="text-xs text-stone-600 leading-relaxed">
+                <h4 className="font-bold text-white text-sm">Applied Sector Scenarios</h4>
+                <p className="text-xs text-stone-300 leading-relaxed">
                   Practical case studies focused on garment supply chains, manufacturing emissions, and carbon attribute claims.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center font-bold text-xs">
-                  <ShieldCheck className="w-4 h-4" />
+              <div className="p-5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/30 transition-all space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-400/30 text-purple-300 flex items-center justify-center">
+                  <ShieldCheck className="w-5 h-5" />
                 </div>
-                <h4 className="font-bold text-stone-900 text-sm">Audit-Verifiable Seals</h4>
-                <p className="text-xs text-stone-600 leading-relaxed">
-                  Individual blockchain-serial certificates for every team member to prove compliance to international buyers.
+                <h4 className="font-bold text-white text-sm">Audit-Verifiable Seals</h4>
+                <p className="text-xs text-stone-300 leading-relaxed">
+                  Individual serial-numbered certificates for every team member to prove compliance to international buyers.
                 </p>
               </div>
 
             </div>
 
             {/* Bottom Proof Strip */}
-            <div className="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-500 font-medium">
+            <div className="relative pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-stone-300 font-medium">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Aligned with EU CSRD, CSDDD, German LkSG & GHG Protocol
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Aligned with EU CSRD, CSDDD, German LkSG &amp; GHG Protocol
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Dedicated Academic Advisor Support Included
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Dedicated Academic Advisor Support Included
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Instant Public Registry Verification
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Instant Public Registry Verification
               </span>
             </div>
 

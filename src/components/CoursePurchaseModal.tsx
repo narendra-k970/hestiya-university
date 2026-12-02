@@ -262,30 +262,14 @@ function CoursePurchaseModalContent({
               </p>
             </div>
 
-            {/* Price breakdown pill */}
-            <div className="bg-emerald-50/80 rounded-2xl border border-emerald-200 p-4 text-xs text-left space-y-2">
-              <div className="flex justify-between text-stone-600">
-                <span>Standard Course Fee:</span>
-                <span className="font-mono">₹{successOrder.pricing.originalPrice}</span>
+            <div className="bg-emerald-50/80 rounded-2xl border border-emerald-200 p-4 text-xs text-left space-y-1">
+              <div className="flex justify-between text-stone-700 font-semibold">
+                <span>Enrolment Status:</span>
+                <span className="text-emerald-800 font-bold">Confirmed &amp; Active</span>
               </div>
-              {successOrder.pricing.discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-bold">
-                  <span className="flex items-center gap-1">
-                    <Tag className="w-3.5 h-3.5" /> 10% Referral Discount:
-                  </span>
-                  <span className="font-mono">-₹{successOrder.pricing.discountAmount}</span>
-                </div>
-              )}
-              {(successOrder.pricing.rewardUsed ?? 0) > 0 && (
-                <div className="flex justify-between text-amber-700 font-bold">
-                  <span>Wallet Reward Applied:</span>
-                  <span className="font-mono">-₹{successOrder.pricing.rewardUsed}</span>
-                </div>
-              )}
-              <div className="border-t border-emerald-200 pt-2 flex justify-between text-sm font-black text-stone-900">
-                <span>Total Paid:</span>
-                <span className="font-mono text-emerald-800">₹{successOrder.pricing.finalAmount}</span>
-              </div>
+              <p className="text-[11px] text-stone-500">
+                Full access to all course lessons, checkpoints, and certification exam is now unlocked.
+              </p>
             </div>
 
             {successOrder.isNewAccount && successOrder.user?.email && (
@@ -466,63 +450,6 @@ function CoursePurchaseModalContent({
             )}
 
             {/* Use Wallet Balance Checkbox (If user has referral earnings) */}
-            {rewardBalance > 0 && (
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer font-medium text-emerald-950">
-                  <input
-                    type="checkbox"
-                    checked={useRewardBalance}
-                    onChange={(e) => setUseRewardBalance(e.target.checked)}
-                    className="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600 cursor-pointer"
-                  />
-                  <span>
-                    Use your Referral Reward Wallet (<strong className="font-bold text-emerald-800">₹{rewardBalance} available</strong>)
-                  </span>
-                </label>
-                <Wallet className="w-4 h-4 text-emerald-700" />
-              </div>
-            )}
-
-            {/* Pricing Summary Table */}
-            <div className="bg-stone-50 rounded-2xl border border-stone-200 p-4 space-y-2 text-xs">
-              <div className="flex justify-between text-stone-600">
-                <span>Course Program Fee:</span>
-                <span className="font-mono">₹{originalPrice}</span>
-              </div>
-
-              {discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-bold">
-                  <span className="flex items-center gap-1">
-                    <Tag className="w-3.5 h-3.5" /> Referral Discount (10% OFF):
-                  </span>
-                  <span className="font-mono">-₹{discountAmount}</span>
-                </div>
-              )}
-
-              {useRewardBalance && rewardBalance > 0 && (
-                <div className="flex justify-between text-amber-700 font-bold">
-                  <span>Wallet Reward Credits:</span>
-                  <span className="font-mono">-₹{Math.min(rewardBalance, originalPrice - discountAmount)}</span>
-                </div>
-              )}
-
-              <div className="border-t border-stone-200 pt-2.5 flex justify-between items-center text-sm">
-                <span className="font-extrabold text-stone-900">Total Payable:</span>
-                <div className="text-right">
-                  <span className="text-xl font-black font-mono text-emerald-800">
-                    ₹{useRewardBalance 
-                      ? Math.max(0, finalAmount - Math.min(rewardBalance, finalAmount)) 
-                      : finalAmount}
-                  </span>
-                  {discountAmount > 0 && (
-                    <span className="block text-[10px] text-emerald-700 font-bold">
-                      Saved ₹{discountAmount} with referral!
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
             {/* Submit Button */}
             <button
               type="button"
